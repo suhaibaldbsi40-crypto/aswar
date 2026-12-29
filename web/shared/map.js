@@ -1,5 +1,5 @@
 // The campaign map: land, sea and mountains, where every place stands, the roads, and path finding.
-import { MAP, NAMES, noise, fbm, clamp, lerp, sstep, rng, hash } from './data.js';
+import { MAP, NAMES, HOMEC, noise, fbm, clamp, lerp, sstep, rng, hash } from './data.js';
 export const SEED = 7411;
 const G = 4, N = MAP / G + 1;                // height grid
 export const CELL = 8, C = MAP / CELL;       // path grid
@@ -62,5 +62,7 @@ export function buildMap(seed = SEED) {
   const roads = []; { const E = []; for (let a = 0; a < P.length; a++) for (let b = a + 1; b < P.length; b++) E.push([Math.hypot(P[a].x - P[b].x, P[a].z - P[b].z), a, b]); E.sort((a, b) => a[0] - b[0]); const r = P.map((_, i) => i), f = i => r[i] === i ? i : (r[i] = f(r[i])); const deg = P.map(() => 0); const add = (a, b) => { const c = path(P[a].x, P[a].z, P[b].x, P[b].z, true); if (!c) return; for (const k of c) cost[k] = Math.min(cost[k], .62); deg[a]++; deg[b]++; const pts = []; for (let i = 0; i < c.length; i++) if (i % 2 === 0 || i === c.length - 1) pts.push([(c[i] % C + .5) * CELL, ((c[i] / C | 0) + .5) * CELL]); pts[0] = [P[a].x, P[a].z]; pts[pts.length - 1] = [P[b].x, P[b].z]; roads.push(pts); }; for (const [d, a, b] of E) if (f(a) !== f(b)) { r[f(a)] = f(b); add(a, b); } for (const [d, a, b] of E) if (d < 230 && ((deg[a] < 2 && P[a].type !== 'village') || (deg[b] < 2 && P[b].type !== 'village')) && deg[a] < 4 && deg[b] < 4) add(a, b); }
   const speedAt = (x, z) => { const c = cost[clamp(z / CELL | 0, 0, C - 1) * C + clamp(x / CELL | 0, 0, C - 1)]; return c <= 0 ? .55 : clamp(1.32 - (c - .62) * .55, .62, 1.32); };
   const isOpen = (x, z) => cost[clamp(z / CELL | 0, 0, C - 1) * C + clamp(x / CELL | 0, 0, C - 1)] > 0;
+  // whose land it is: the people of the nearest home, sooner over the same kind of ground
+  { const hs = P.filter(p => p.type === 'home'); hs.forEach((h, i) => { h.cul = HOMEC[i % HOMEC.length]; }); for (const p of P) if (!p.cul && p.type !== 'village') { let b = 1e9; for (const h of hs) { const d = Math.hypot(h.x - p.x, h.z - p.z) * (h.biome === p.biome ? 1 : 1.7); if (d < b) { b = d; p.cul = h.cul; } } } for (const p of P) if (!p.cul) p.cul = P[p.of].cul; }
   return { H, N, G, height, places: P, roads, path, speedAt, isOpen, cost };
 }

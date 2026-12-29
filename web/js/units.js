@@ -1,6 +1,7 @@
 // Draws whole armies: every soldier, horse and weapon of one kind goes out in one instanced draw,
 // posed on the graphics card from a texture that holds all the animation frames.
 import * as THREE from 'three';
+export const lite = { on: false };
 
 const SK_PARS = `
   attribute vec4 bi, bw, col; attribute vec4 iPos, iLow, iUp, iC1, iC2;
@@ -37,7 +38,7 @@ function patch(m, U, depth) {
         if ( iC1.w < 8. ) { float fk = floor( vRnd * 5. ); if ( vLy < 2.5 ) vLy = fk < 3. ? fk : fk + 10.; if ( vLy == 11. && fk == 4. ) vCol.rgb *= vec3( .56, .48, .44 ); } vT1 = iC1.rgb; vT2 = iC2.rgb; vSeed = floor( iC1.w ); vHurt = iC2.w; vU = uv;`)
       .replace('void main() {', 'attribute float nl;\nvoid main() {');
     if (depth) return;
-    s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>
+    const L = lite.on; s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>
       varying vec4 vCol; varying vec3 vT1, vT2; varying float vLy, vSeed, vHurt, vRnd, vH; varying vec2 vU; uniform sampler2DArray uC, uN, uR; uniform float uMud; vec3 rm; vec2 qU; float qL, wet, mud;
       // simple shield patterns, picked per army
       float emblem( vec2 p, float k ) { p = p * 2. - 1.; if ( k < 1. ) return step( 0., p.x ); if ( k < 2. ) return step( abs( p.x ), .26 ); if ( k < 3. ) return step( abs( p.x ) + abs( p.y ), .62 ) - step( abs( p.x ) + abs( p.y ), .24 ); if ( k < 4. ) return step( 0., p.x * p.y ); if ( k < 5. ) return step( abs( abs( p.x ) * .9 - p.y - .12 ), .2 ); if ( k < 6. ) return step( abs( length( p ) - .52 ), .14 ); if ( k < 7. ) return step( .5, fract( p.x * 1.5 + .25 ) ); return step( abs( p.x + p.y ), .28 ); }`)
@@ -49,19 +50,19 @@ function patch(m, U, depth) {
         // dye fades unevenly from coat to coat; dust and mud climb from the hem; wounds stain
         float cl = step( 2.5, qL ) * ( 1. - step( 3.5, qL ) ) + step( 7.5, qL ) * ( 1. - step( 8.5, qL ) ) + step( 14.5, qL ); diffuseColor.rgb *= 1. + cl * ( fract( vRnd * 7.3 ) - .55 ) * .42; diffuseColor.rgb = mix( diffuseColor.rgb, vec3( dot( diffuseColor.rgb, vec3( .3, .6, .1 ) ) ) * vec3( 1.08, 1., .86 ), cl * fract( vRnd * 3.7 ) * .30 );
         float gr = texture( uC, vec3( vU * .37 + vRnd * 5., 3. ) ).r, md = ( 1. - smoothstep( -.12, .40 + .3 * fract( vRnd * 11. ), vH + ( gr - .55 ) * 1.1 ) ) * step( .5, uMud ); diffuseColor.rgb = mix( diffuseColor.rgb, vec3( .17, .125, .08 ) * ( .6 + gr * .6 ), md * .60 );
-        float wd = floor( vHurt + .03 ), bl = wd > .5 ? smoothstep( .928 - wd * .0075, .942 - wd * .0075, texture( uC, vec3( vU * .23 + vRnd * 3., 10. ) ).r * .55 + gr * .55 ) : 0.; diffuseColor.rgb = mix( diffuseColor.rgb, vec3( .11, .006, .004 ), bl * .85 ); wet = bl; mud = md;
+        float wd = floor( vHurt + .03 ), bl = wd > .5 ? smoothstep( .928 - wd * .0075, .942 - wd * .0075, ${L ? 'fract( gr * 7. + vRnd )' : 'texture( uC, vec3( vU * .23 + vRnd * 3., 10. ) ).r'} * .55 + gr * .55 ) : 0.; diffuseColor.rgb = mix( diffuseColor.rgb, vec3( .11, .006, .004 ), bl * .85 ); wet = bl; mud = md;
         diffuseColor.rgb = mix( diffuseColor.rgb, vec3( .5, .03, .02 ), clamp( vHurt - wd, 0., .3 ) * .6 );`)
       .replace('#include <roughnessmap_fragment>', 'float roughnessFactor = mix( mix( rm.r, .95, mud * .7 ), .28, wet );')
-      .replace('#include <metalnessmap_fragment>', 'float metalnessFactor = rm.g * .92 * ( 1. - max( wet, mud * .7 ) );')
-      .replace('#include <normal_fragment_maps>', `{ vec3 mN = texture( uN, vec3( qU, qL ) ).xyz * 2. - 1.; vec3 q0 = dFdx( - vViewPosition ), q1 = dFdy( - vViewPosition ); vec2 s0 = dFdx( qU ), s1 = dFdy( qU ); vec3 N = normal; vec3 q1p = cross( q1, N ), q0p = cross( N, q0 ); vec3 T = q1p * s0.x + q0p * s1.x, Bt = q1p * s0.y + q0p * s1.y; float dt = max( dot( T, T ), dot( Bt, Bt ) ); float sc = dt == 0. ? 0. : inversesqrt( dt ); normal = normalize( T * ( mN.x * sc ) + Bt * ( mN.y * sc ) + N * mN.z ); }`)
+      .replace('#include <metalnessmap_fragment>', L ? 'float metalnessFactor = rm.g * .45 * ( 1. - max( wet, mud * .7 ) ); diffuseColor.rgb *= 1. + rm.g * .25;' : 'float metalnessFactor = rm.g * .92 * ( 1. - max( wet, mud * .7 ) );')
+      .replace('#include <normal_fragment_maps>', L ? '' : `{ vec3 mN = texture( uN, vec3( qU, qL ) ).xyz * 2. - 1.; vec3 q0 = dFdx( - vViewPosition ), q1 = dFdy( - vViewPosition ); vec2 s0 = dFdx( qU ), s1 = dFdy( qU ); vec3 N = normal; vec3 q1p = cross( q1, N ), q0p = cross( N, q0 ); vec3 T = q1p * s0.x + q0p * s1.x, Bt = q1p * s0.y + q0p * s1.y; float dt = max( dot( T, T ), dot( Bt, Bt ) ); float sc = dt == 0. ? 0. : inversesqrt( dt ); normal = normalize( T * ( mN.x * sc ) + Bt * ( mN.y * sc ) + N * mN.z ); }`)
       .replace('#include <lights_fragment_end>', '#include <lights_fragment_end>\n reflectedLight.indirectDiffuse *= rm.b; reflectedLight.indirectSpecular *= rm.b; { float fz = pow( 1. - saturate( dot( normalize( vViewPosition ), normal ) ), 3. ); float cl = 1. - step( .3, rm.g ); reflectedLight.indirectDiffuse *= 1. + cl * fz * 1.1; }');
   };
-  m.customProgramCacheKey = () => (depth ? 'ud' : 'uc');
+  m.customProgramCacheKey = () => (depth ? 'ud' : 'uc') + lite.on;
   return m;
 }
 
 // a file, asked for again if the line drops
-export async function grab(url, kind) { for (let i = 0; ; i++) try { const r = await fetch(url); if (!r.ok) throw new Error(url + ' ' + r.status); if (kind !== 'packed') return await r[kind](); const t = atob(await r.text()), d = new Uint8Array(t.length); for (let k = 0; k < d.length; k++) d[k] = t.charCodeAt(k); return d.buffer; } catch (e) { if (i >= 4) throw e; await new Promise(r => setTimeout(r, 500 * 2 ** i)); } }
+export async function grab(url, kind) { for (let i = 0; ; i++) try { const r = await fetch(url, { cache: 'no-cache' }); if (!r.ok) throw new Error(url + ' ' + r.status); if (kind !== 'packed') return await r[kind](); const t = atob(await r.text()), d = new Uint8Array(t.length); for (let k = 0; k < d.length; k++) d[k] = t.charCodeAt(k); return d.buffer; } catch (e) { if (i >= 4) throw e; await new Promise(r => setTimeout(r, 500 * 2 ** i)); } }
 export async function arrayTex(url, cols, rows, N, srgb, aniso) {
   const b = await grab(url, 'blob'); const im = await createImageBitmap(b, { premultiplyAlpha: 'none', colorSpaceConversion: 'none' });
   const n = Math.round(im.width / cols), c = document.createElement('canvas'); c.width = c.height = N; const g = c.getContext('2d', { willReadFrequently: true }); const d = new Uint8Array(N * N * 4 * cols * rows);
@@ -70,19 +71,25 @@ export async function arrayTex(url, cols, rows, N, srgb, aniso) {
 }
 
 export async function loadUnits(base = 'assets/', q = { tex: 512, aniso: 4 }) {
-  const U = {}; const [c, n, r] = await Promise.all(['units_c', 'units_n', 'units_r'].map(f => arrayTex(base + f + '.webp', 4, 4, q.tex, 0, q.aniso)));
+  const x = lite.on ? '_s' : ''; const U = {}; const [c, r, n] = await Promise.all(['units_c', 'units_r', ...(lite.on ? [] : ['units_n'])].map((f, i) => arrayTex(base + f + (i ? x : '') + '.webp', 4, 4, lite.on && !i ? 512 : q.tex, 0, q.aniso)));
   const sets = {};
   for (const f of ['units', 'horse']) {
-    const [meta, bin] = await Promise.all([grab(base + f + '.json', 'json'), grab(base + f + '.txt', 'packed')]);
+    const [meta, bin] = await Promise.all([grab(base + f + x + '.json', 'json'), grab(base + f + x + '.txt', 'packed')]);
     const t = new THREE.DataTexture(new Uint16Array(bin, meta.anim, meta.tx * (meta.cols || 1) * (meta.maxr || meta.rows) * 4), meta.tx * (meta.cols || 1), meta.maxr || meta.rows, THREE.RGBAFormat, THREE.HalfFloatType); t.minFilter = t.magFilter = THREE.NearestFilter; t.needsUpdate = true;
-    const u = { uAnim: { value: t }, uTX: { value: meta.tx }, uUp: { value: meta.up }, uMud: { value: f === 'units' ? 1 : 0 }, uC: { value: c }, uN: { value: n }, uR: { value: r } };
+    const u = { uAnim: { value: t }, uTX: { value: meta.tx }, uUp: { value: meta.up }, uMud: { value: f === 'units' ? 1 : 0 }, uC: { value: c }, uN: { value: n || r }, uR: { value: r } };
     const mat = patch(new THREE.MeshStandardMaterial({ side: THREE.FrontSide }), u), dep = patch(new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking }), u, true);
     sets[f] = { meta, bin, mat, dep, clips: meta.clips };
   }
   return sets;
 }
+// each people's clothes come in a file of their own, asked for when some of them are about to be seen
+const packs = {}; let packBase = 'assets/';
+export function loadPeople(sets, list) {
+  return Promise.all([...new Set(list)].filter(c => c && c in PEO).map(c => packs[c] ??= (async () => { const x = lite.on ? '_s' : ''; const [m, bin] = await Promise.all([grab(packBase + 'cul_' + c + x + '.json', 'json'), grab(packBase + 'cul_' + c + x + '.txt', 'packed')]); for (const k in m.meshes) { for (const l of m.meshes[k]) l.bin = bin; sets.units.meta.meshes[k] = m.meshes[k]; } })().catch(e => { delete packs[c]; console.warn('people', c, e.message); })));
+}
+const PEO = { r: 1, s: 1, j: 1, m: 1, b: 1 }, STAND = { a: 'levy', b: 'spear', c: 'guard', d: 'knight' };
 function geometry(set, L) {
-  const b = set.bin, g = new THREE.InstancedBufferGeometry();
+  const b = L.bin || set.bin, g = new THREE.InstancedBufferGeometry();
   const nl = new Int8Array(b, L.n, L.v * 4), ib = new THREE.InterleavedBuffer(nl, 4);
   g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(b, L.p, L.v * 3), 3));
   g.setAttribute('normal', new THREE.InterleavedBufferAttribute(ib, 3, 0, true)); g.setAttribute('nl', new THREE.InterleavedBufferAttribute(ib, 1, 3, true));
@@ -92,7 +99,7 @@ function geometry(set, L) {
 }
 const twistBits = (t, p) => ((Math.max(1, Math.min(1023, Math.round(t / 2 * 512) + 512))) * 1024 + Math.max(1, Math.min(1023, Math.round(p / 1.2 * 512) + 512))) / 1048576;
 const AT = ['iPos', 'iLow', 'iUp', 'iC1', 'iC2'];
-const BODY = new Set(['levy', 'spear', 'guard', 'archer', 'marks', 'rider', 'knight', 'hero', 'man', 'woman']);
+const BODY = new Set(['hero2', 'levy', 'spear', 'guard', 'archer', 'marks', 'rider', 'knight', 'hero', 'man', 'woman']);
 export class Units {
   constructor(sets, scene, max = 220) { this.sets = sets; this.scene = scene; this.max = max; this.b = {}; this.shadowLod = 0; }
   // sh: a plainer twin that only throws the shadow
@@ -104,7 +111,9 @@ export class Units {
   begin() { for (const k in this.b) this.b[k].n = 0; }
   // u: {x,y,z,yaw,pitch,scale, l0,l1,lk, u0,u1,uk, c1:[r,g,b], c2, em, hurt}
   add(set, name, lod, u) {
-    const body = set === 'horse' || BODY.has(name); this.put(this.bucket(set, name, lod), u); if (lod < 3 && (body || lod < 1)) this.put(this.bucket(set, name, 2, 1), u);
+    // far off, or while their file is on its way, one plain figure stands in for all
+    if (set === 'units' && name[0] in PEO && !BODY.has(name)) { const bd = name[1] === '_', hd = !bd && name[1] < 'a'; if ((bd || hd) && (lod > 2 || !this.sets.units.meta.meshes[name])) { if (lod < 3) loadPeople(this.sets, [name[0]]); name = bd ? STAND[name[2]] : 'hCone'; } }
+    const body = set === 'horse' || name[1] === '_' || BODY.has(name); this.put(this.bucket(set, name, lod), u); if (lod < 3 && (body || lod < 1)) this.put(this.bucket(set, name, 2, 1), u);
   }
   put(o, u) {
     if (o.n >= this.max) return; const d = o.d, i = o.n++ * 20;
