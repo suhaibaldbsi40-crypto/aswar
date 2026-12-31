@@ -24,7 +24,8 @@ const SK_MAIN = `
     float c = cos( iPos.w ), s = sin( iPos.w ); mat4 rt = mat4( c, 0., -s, 0., 0., 1., 0., 0., s, 0., c, 0., 0., 0., 0., 1. );
     float P = iLow.w; if ( P != 0. ) { float cp = cos( P ), sp = sin( P ); rt = rt * mat4( 1., 0., 0., 0., 0., cp, sp, 0., 0., -sp, cp, 0., 0., 0., 0., 1. ); }
     float S = iUp.w; rt = rt * mat4( S, 0., 0., 0., 0., S, 0., 0., 0., 0., S, 0., 0., 0., 0., 1. );
-    sk = rt * sk; sk[ 3 ].xyz += iPos.xyz;
+    sk = rt * sk; { vec2 g = fract( iLow.xy ); g = ( g - step( .5, g ) ) * 2.; if ( g.x != 0. || g.y != 0. ) for ( int c = 0; c < 4; c++ ) sk[ c ].y += dot( g, sk[ c ].xz ); } // on a slope the feet stand on the slope
+    sk[ 3 ].xyz += iPos.xyz;
   }`;
 
 function patch(m, U, depth, horse, hero) {
@@ -52,10 +53,13 @@ function patch(m, U, depth, horse, hero) {
     if (hero) {
       // the players' characters: a picture of their own; beside it what is cloak (it can be dyed), how rough and how much metal; and the small relief
       const L = lite.on; s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>
-        varying vec3 vT1, vT2; varying float vSeed, vHurt, vRnd, vH; varying vec2 vU; uniform sampler2DArray uC, uN; uniform vec3 uDye; vec3 mk; float wet;
+        varying vec3 vT1, vT2; varying float vSeed, vHurt, vRnd, vH; varying vec2 vU; uniform sampler2DArray uC, uN; uniform vec4 uCk[ 18 ], uAc[ 18 ], uMt[ 18 ]; vec3 mk; float wet;
         float h2( vec2 p ) { return fract( sin( dot( p, vec2( 12.99, 78.23 ) ) ) * 4375.5 ); } float ns( vec2 p ) { vec2 i = floor( p ), f = fract( p ); f = f * f * ( 3. - 2. * f ); return mix( mix( h2( i ), h2( i + vec2( 1., 0. ) ), f.x ), mix( h2( i + vec2( 0., 1. ) ), h2( i + 1. ), f.x ), f.y ); }`)
         .replace('#include <map_fragment>', `vec3 tx = texture( uC, vec3( vU, 0. ) ).rgb; mk = texture( uC, vec3( vU, 1. ) ).rgb; diffuseColor.rgb = tx * tx * 1.12;
-          if ( vSeed > 8.5 ) diffuseColor.rgb = mix( diffuseColor.rgb, uDye * ( .35 + 7.5 * dot( tx * tx, vec3( .3, .5, .2 ) ) ), smoothstep( .3, .7, mk.r ) );
+          int ls = int( clamp( vSeed + .5, 0., 17. ) ); vec4 ck = uCk[ ls ], ac = uAc[ ls ], mt = uMt[ ls ]; float hi = max( tx.r, max( tx.g, tx.b ) ), lw = min( tx.r, min( tx.g, tx.b ) ), sa = ( hi - lw ) / max( hi, .02 );
+          if ( mt.w > .5 ) { float g = ( 1. - smoothstep( .10, .26, sa ) ) * smoothstep( .14, .34, hi ); diffuseColor.rgb = mix( diffuseColor.rgb, diffuseColor.rgb * mt.rgb, max( g, mk.b * .9 ) ); }
+          if ( ac.w > .5 ) { float g = max( smoothstep( .46, .62, ( tx.r - max( tx.g, tx.b ) ) / max( tx.r, .02 ) ), smoothstep( .10, .26, ( tx.b - tx.r ) / max( tx.b, .02 ) ) ) * ( 1. - mk.b ); diffuseColor.rgb = mix( diffuseColor.rgb, ac.rgb * ( .22 + 4.6 * hi * hi ), g ); }
+          if ( ck.w > .5 ) diffuseColor.rgb = mix( diffuseColor.rgb, ck.rgb * ( .35 + 7.5 * dot( tx * tx, vec3( .3, .5, .2 ) ) ), smoothstep( .3, .7, mk.r ) );
           float wd = floor( vHurt + .03 ), gr = ns( vU * 26. ) * .55 + ns( vU * 74. ) * .45, bl = wd > .5 ? smoothstep( .80 - wd * .035, .84 - wd * .035, gr ) : 0.; diffuseColor.rgb = mix( diffuseColor.rgb, vec3( .11, .006, .004 ), bl * .85 ); wet = bl;
           diffuseColor.rgb = mix( diffuseColor.rgb, vec3( .5, .03, .02 ), clamp( vHurt - wd, 0., .3 ) * .6 );`)
         .replace('#include <roughnessmap_fragment>', 'float roughnessFactor = mix( clamp( mk.g, .3, 1. ), .28, wet );')
@@ -147,10 +151,17 @@ export function loadPeople(sets, list) {
 }
 // ---- the four characters the players choose from, each in a file of its own
 const heroes = {};
-export const heroMesh = k => k === 'h5' ? 'h2' : k; // the fifth is the second in a cloak of sand
+// ten characters out of four figures. m: which figure; ck: dye of the cloak, ac: of the coloured cloth, mt: of the bright metal; hat: what he wears when he has no helmet of his own on
+export const SKIN = {
+  h1: { m: 'h1' }, h2: { m: 'h2' }, h3: { m: 'h3', hat: 'jHood' }, h4: { m: 'h4' }, h5: { m: 'h2', ck: [.50, .34, .17], hat: 'rVeil' },
+  h6: { m: 'h1', ac: [.02, .30, .13], mt: [1.25, .82, .30], hat: 'rGold' }, h7: { m: 'h4', ac: [.42, .02, .02], mt: [.16, .16, .19], hat: 'mCrest' }, h8: { m: 'h2', ck: [.62, .66, .72], ac: [.10, .22, .42], hat: 'sFur' },
+  h9: { m: 'h3', ac: [.46, .04, .03], mt: [1.05, .55, .30], hat: 'jSall' }, h10: { m: 'h4', ac: [.62, .58, .50], mt: [.86, .56, .30], hat: 'rSpike' },
+};
+export const heroMesh = k => SKIN[k]?.m || k, heroEm = k => 7 + +k.slice(1);
+const DYE = q => [...Array(18)].map((_, i) => { const v = SKIN['h' + (i - 7)]?.[q]; return new THREE.Vector4(...(v || [0, 0, 0]), v ? 1 : 0); });
 export function loadHero(sets, k, q) {
   k = heroMesh(k); return heroes[k] ??= (async () => { const [m, raw, c, n] = await Promise.all([listOf('heroes', k), grab(packBase + k + '.txt', 'packed'), arrayTex(packBase + k + '.webp', 2, 1, lite.on ? 512 : 1024, 0, 4), lite.on ? null : arrayTex(packBase + k + '_n.webp', 1, 1, 1024, 0, 4)]), bin = unpackMeshes(m, raw), U = sets.units;
-    const u = { uAnim: { value: U.tex }, uTX: { value: U.meta.tx }, uUp: { value: U.meta.up }, uC: { value: c }, uN: { value: n || c }, uDye: { value: new THREE.Color(.50, .34, .17) } }, mk = (M, d) => patch(M, u, d, false, true);
+    const u = { uAnim: { value: U.tex }, uTX: { value: U.meta.tx }, uUp: { value: U.meta.up }, uC: { value: c }, uN: { value: n || c }, uCk: { value: DYE('ck') }, uAc: { value: DYE('ac') }, uMt: { value: DYE('mt') } }, mk = (M, d) => patch(M, u, d, false, true);
     m.meshes[k + 'r'] = m.meshes[k].map(l => seated(l, bin)); sets[k] = { dyed: 1, meta: { ...U.meta, meshes: m.meshes }, bin, anim: U.anim, clips: U.clips, mat: mk(new THREE.MeshStandardMaterial({ side: THREE.DoubleSide }), false), dep: mk(new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking, side: THREE.DoubleSide }), true) }; return sets[k];
   })().catch(e => { delete heroes[k]; console.warn('character', k, e.message); });
 }
@@ -191,7 +202,7 @@ function geometry(set, L, part) {
 }
 const twistBits = (t, p) => ((Math.max(1, Math.min(1023, Math.round(t / 2 * 512) + 512))) * 1024 + Math.max(1, Math.min(1023, Math.round(p / 1.2 * 512) + 512))) / 1048576;
 const AT = ['iPos', 'iLow', 'iUp', 'iC1', 'iC2'];
-const HERO = new Set(['h1', 'h2', 'h3', 'h4', 'h5']), BODY = new Set(['hero2', 'levy', 'spear', 'guard', 'archer', 'marks', 'rider', 'knight', 'hero', 'man', 'woman']);
+const HERO = new Set(Object.keys(SKIN)), BODY = new Set(['hero2', 'levy', 'spear', 'guard', 'archer', 'marks', 'rider', 'knight', 'hero', 'man', 'woman']);
 export class Units {
   constructor(sets, scene, max = 220) { this.sets = sets; this.scene = scene; this.max = max; this.b = {}; this.shadowLod = 0; }
   // sh: a plainer twin that only throws the shadow
@@ -206,14 +217,14 @@ export class Units {
     // far off, or while their file is on its way, one plain figure stands in for all
     if (set === 'units' && name[0] in PEO && !BODY.has(name)) { const bd = name[1] === '_', hd = !bd && name[1] < 'a'; if ((bd || hd) && (lod > 2 || !this.sets.units.meta.meshes[name.split('@')[0]])) { if (lod < 3) loadPeople(this.sets, [name[0]]); name = bd ? STAND[name[2]] + (name.includes('@') ? '@body' : '') : 'hCone'; } }
     // a player's character: his own file; until it is here the plain fighter stands in
-    if (HERO.has(name.split('@')[0])) { const [nm, part] = name.split('@'), m = heroMesh(nm); if (this.sets[m]) { const em = u.em; u.em = nm === 'h5' ? 9 : 8; const k = part ? m + (part === 'body' && u.mnt ? 'r@' : '@') + part : u.mnt ? m + 'r' : m; this.put(this.bucket(m, k, Math.min(2, lod + (lite.on ? 1 : 0))), u); if (lod < 3) this.put(this.bucket(m, k, 2, 1), u); u.em = em; return; } loadHero(this.sets, nm); name = part ? 'hero@' + part : 'hero'; }
+    if (HERO.has(name.split('@')[0])) { const [nm, part] = name.split('@'), m = heroMesh(nm); if (this.sets[m]) { const em = u.em; u.em = heroEm(nm); const k = part ? m + (part === 'body' && u.mnt ? 'r@' : '@') + part : u.mnt ? m + 'r' : m; this.put(this.bucket(m, k, Math.min(2, lod + (lite.on ? 1 : 0))), u); if (lod < 3) this.put(this.bucket(m, k, 2, 1), u); u.em = em; return; } loadHero(this.sets, nm); name = part ? 'hero@' + part : 'hero'; }
     // a knight's horse is the same horse with a cloth over its chest
     if (name === 'warhorse') { this.put(this.bucket(set, 'trap', lod), u); name = 'horse'; }
     const body = set === 'horse' || name[1] === '_' || BODY.has(name.split('@')[0]); this.put(this.bucket(set, name, lod), u); if (lod < 3 && (body || lod < 1)) this.put(this.bucket(set, name, 2, 1), u);
   }
   put(o, u) {
     if (o.n >= this.max) return; const d = o.d, i = o.n++ * 20;
-    d[i] = u.x; d[i + 1] = u.y; d[i + 2] = u.z; d[i + 3] = u.yaw; d[i + 4] = u.l0; d[i + 5] = u.l1; d[i + 6] = u.lk; d[i + 7] = u.pitch || 0; d[i + 8] = u.u0; d[i + 9] = u.u1; d[i + 10] = u.uk; d[i + 11] = u.scale || 1;
+    d[i] = u.x; d[i + 1] = u.y; d[i + 2] = u.z; d[i + 3] = u.yaw; d[i + 4] = u.l0 + (u.gx || 0); d[i + 5] = u.l1 + (u.gz || 0); d[i + 6] = u.lk; d[i + 7] = u.pitch || 0; d[i + 8] = u.u0; d[i + 9] = u.u1; d[i + 10] = u.uk; d[i + 11] = u.scale || 1;
     d[i + 12] = u.c1[0]; d[i + 13] = u.c1[1]; d[i + 14] = u.c1[2]; d[i + 15] = (u.em || 0) + twistBits(u.tw || 0, u.tp || 0); d[i + 16] = u.c2[0]; d[i + 17] = u.c2[1]; d[i + 18] = u.c2[2]; d[i + 19] = u.hurt || 0;
   }
   end() { for (const k in this.b) { const o = this.b[k]; o.g.instanceCount = o.n; o.m.visible = o.n > 0; if (o.n) { o.ib.clearUpdateRanges(); o.ib.addUpdateRange(0, o.n * 20); o.ib.needsUpdate = true; } } }
@@ -226,7 +237,7 @@ export class Bones {
   i(row, x) { return ((row & 2047) * this.w + (row >> 11) * this.tx + x) * 4; }
   anc(row, k) { return THREE.DataUtils.fromHalfFloat(this.H[this.i(row, this.tx - 3) + k]); }
   at(o, b, p, out, f0 = o.u0, f1 = o.u1, fk = o.uk) { const A = this.raw(f0, b, p, this.t), B = this.raw(f1, b, p, this.q), v = [0, 0, 0], L = [0, 0, 0]; for (let k = 0; k < 3; k++) { L[k] = this.anc(o.l0, k) * (1 - o.lk) + this.anc(o.l1, k) * o.lk; v[k] = A[k] * (1 - fk) + B[k] * fk - (this.anc(f0, k) * (1 - fk) + this.anc(f1, k) * fk); }
-    const cq = Math.cos(o.tp || 0), sq = Math.sin(o.tp || 0), ct = Math.cos(o.tw || 0), st = Math.sin(o.tw || 0); let x = v[0], y = cq * v[1] - sq * v[2], z = sq * v[1] + cq * v[2]; [x, z] = [ct * x + st * z, -st * x + ct * z]; x += L[0]; y += L[1]; z += L[2]; const s = o.scale || 1, P = o.pitch || 0, cp = Math.cos(P), sp = Math.sin(P); x *= s; y *= s; z *= s; [y, z] = [cp * y - sp * z, sp * y + cp * z]; const c = Math.cos(o.yaw), n = Math.sin(o.yaw); out[0] = o.x + c * x + n * z; out[1] = o.y + y; out[2] = o.z - n * x + c * z; return out; }
+    const cq = Math.cos(o.tp || 0), sq = Math.sin(o.tp || 0), ct = Math.cos(o.tw || 0), st = Math.sin(o.tw || 0); let x = v[0], y = cq * v[1] - sq * v[2], z = sq * v[1] + cq * v[2]; [x, z] = [ct * x + st * z, -st * x + ct * z]; x += L[0]; y += L[1]; z += L[2]; const s = o.scale || 1, P = o.pitch || 0, cp = Math.cos(P), sp = Math.sin(P); x *= s; y *= s; z *= s; [y, z] = [cp * y - sp * z, sp * y + cp * z]; const c = Math.cos(o.yaw), n = Math.sin(o.yaw); const X = c * x + n * z, Z = c * z - n * x, sl = g => (g > .5 ? g - 1 : g || 0) * 2; out[0] = o.x + X; out[1] = o.y + y + sl(o.gx) * X + sl(o.gz) * Z; out[2] = o.z + Z; return out; }
 }
 // frame pair for a clip at time t
 export function clipAt(c, t, out, a = 'l') { let f = t / c.d * c.n; if (c.loop) f = ((f % c.n) + c.n) % c.n; else f = Math.min(c.n - 1.001, Math.max(0, f)); const i = Math.floor(f); out[a + '0'] = c.s + i; out[a + '1'] = c.s + Math.min(i + 1, c.n); out[a + 'k'] = f - i; return out; }

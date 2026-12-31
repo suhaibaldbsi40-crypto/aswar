@@ -1,6 +1,7 @@
 # Third-party material
 
 - three.js 0.180 (MIT), ws (MIT, installed by npm)
+- Walking and running: recorded human motion from the CMU Graphics Lab Motion Capture Database. "The data used in this project was obtained from mocap.cs.cmu.edu. The database was created with funding from NSF EIA-0196217." Free to use, also in commercial products; the data may not be resold by itself. Taken from the npm package ara3d 0.34.0 (MIT, Joshua Olatunde), then fitted to these figures, to other speeds and to sideways and backward steps.
 - Human base meshes: MakeHuman (CC0). Animation clips: KayKit character animations (CC0), retargeted and partly replaced.
 - Surface textures: Poly Haven and ambientCG (CC0), rebaked.
 - Fonts: El Messiri and IBM Plex Sans Arabic (SIL Open Font License 1.1, see web/fonts/OFL.txt)

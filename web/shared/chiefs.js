@@ -1,5 +1,5 @@
 // The five kingdoms and those who lead armies for them: who sits on which throne, leaders without a lord, and how a leader with his own army thinks.
-import { DAY, MAP, NAMES, PALETTE, KINGC, CULS, SEATS, SEATC, PLACE, TROOPS, START, count, power, wages, addTroops, clamp, kindOf, ofPeople, span } from './data.js';
+import { HORDE, DAY, MAP, NAMES, PALETTE, KINGC, CULS, SEATS, SEATC, PLACE, TROOPS, START, count, power, wages, addTroops, clamp, kindOf, ofPeople, span } from './data.js';
 import { outfit, FIRST, itemOf, put } from './items.js';
 const R = Math.random, D = (a, b) => Math.hypot(a.x - b.x, a.z - b.z), one = L => L[R() * L.length | 0], NEAR = 26;
 const LN = { r: ['مهلهل', 'زيد', 'عنترة', 'الحارث', 'مسعود', 'ثابت', 'كنانة', 'ضرار'], j: ['بورتي', 'نويان', 'أريق', 'سوبي', 'تيمر', 'جيلمي', 'قوتلا', 'خاسار'], b: ['نيكوس', 'مانويل', 'بارداس', 'ثيوس', 'ليكاس', 'أندرون', 'كوزماس', 'فوكاس'], s: ['بيورن', 'أولاف', 'سيغورد', 'غونار', 'ليف', 'تورفالد', 'إيغيل', 'هاكون'], m: ['والتر', 'روبرت', 'هيو', 'إدغار', 'توماس', 'سيمون', 'رالف', 'غاي'] };
@@ -36,12 +36,12 @@ export const Chiefs = {
     for (const c in SEATS) if ((n[c] || 0) < 2 && R() < .2) { const x = this.newChief(c); if (x) L.push(x); }
     // computer kings look for leaders too, a few days apart
     for (const k in s.realms) { const r = s.realms[k]; if (r.kind !== 'ai') continue; r.vas ??= []; const max = Math.min(3, 1 + Math.floor(this.forts(k) / 2)); if (r.vas.length < max && (r.vt || 0) < s.t && r.gold > 250) { r.vt = s.t + DAY * (4 + R() * 4); const i = L.findIndex(c => c.cu === r.cu), c = i >= 0 && L.length > 5 ? L.splice(i, 1)[0] : this.newChief(this.cuOf(r)); if (c) { r.gold -= 200; r.vas.push({ id: c.id, n: c.n, cu: c.cu, lv: c.lv, party: 0, next: 0 }); } }
-      for (const v of r.vas) if (!s.parties[v.party] && v.next < s.t) { const h = this.P[r.home], p = this.party({ kind: 'lord', realm: r.id, vas: v.id, name: v.n, x: h.x + 6, z: h.z + 22, food: 70, troops: this.mix(9 + v.lv * 3, .2, this.cuOf(r)) }); v.party = p.id; } }
+      for (const v of r.vas) if (!s.parties[v.party] && v.next < s.t) { const h = this.P[r.home], p = this.party({ kind: 'lord', realm: r.id, vas: v.id, name: v.n, x: h.x + 6, z: h.z + 22, food: 70, troops: this.mix(Math.round((9 + v.lv * 3) * HORDE(this.cuOf(r))), .2, this.cuOf(r)) }); v.party = p.id; } }
   },
   chiefMax(r) { return Math.min(6, 1 + this.forts(r.id)); },
   led(pl) { return (pl?.caps || []).filter(c => c.led); },
   men(pl) { return (pl?.caps || []).filter(c => !c.led); }, // those who ride with him
-  chiefCap(r, c) { return 12 + 5 * (c.lv || c.sk?.lead || 1) + 2 * this.forts(r.id); },
+  chiefCap(r, c) { return Math.round((12 + 5 * (c.lv || c.sk?.lead || 1) + 2 * this.forts(r.id)) * HORDE(this.cuOf(r))); },
   // everything a player sees about leaders: his own, and those he has heard of
   chiefView(pl, p, r) { const near = q => q && (p.in !== null ? q.in === p.in || D(q, this.P[p.in]) < 40 : q.in === null && D(p, q) < 34); return { max: this.chiefMax(r), l: this.led(pl).map(c => { const q = this.s.parties[c.arm]; return { id: c.id, n: c.n, lv: c.lv || Math.min(4, c.sk?.lead || 1), k: c.k, cu: c.cu, ord: c.ord || { k: 'guard' }, back: c.arm && q ? 0 : Math.max(1, Math.ceil((c.next || 0) - this.s.t)), men: q ? q.troops : {}, cap: this.chiefCap(r, c), x: q ? Math.round(q.x) : 0, z: q ? Math.round(q.z) : 0, b: q?.b ? 1 : 0, sg: q?.siege ?? null, near: near(q) ? 1 : 0, wage: chiefWage(c), raised: c.sk && c.j >= 0 ? 1 : 0 }; }), open: (this.s.capt || []).filter(c => this.knows(pl.pid, this.P[c.at])).map(c => ({ id: c.id, n: c.n, cu: c.cu, lv: c.lv, k: c.k, tale: c.tale, at: c.at, men: c.men, cost: chiefCost(c), need: chiefNeed(c), wage: chiefWage(c), here: p.in === c.at ? 1 : 0, wear: c.wear })), hid: (this.s.capt || []).filter(c => !this.knows(pl.pid, this.P[c.at])).length }; },
   chiefMsg(pl, p, r, place, m, say) {
