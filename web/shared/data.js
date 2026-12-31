@@ -19,65 +19,75 @@ export const TROOPS = {
 export const ROLES = Object.keys(TROOPS); for (const k of ROLES) TROOPS[k].role = k;
 // ---- five peoples. A place raises the soldiers of its own land; bandits and drifters keep the plain kinds above.
 // w: weapon and shield. ap: how much armour the blow goes through, brk: how hard it is on shields, jav: spears to throw first
+// the players' characters: 1 white plate, 2 dark cloak, 3 blue surcoat, 4 navy and steel, 5 the cloak in sand. Each people hands one to its new prince; anybody may change
+export const LOOKS = [1, 2, 3, 4, 5], LOOK_OF = { r: 5, j: 3, b: 4, s: 2, m: 1 };
+// the five kingdoms. n: the people, k: the kingdom, best: what it is known for, own: what its king himself gains
 export const CULS = {
-  r: { n: 'أهل الرمال', d: 'سريعين وخفاف. خيلهم أسرع خيل، وعندهم رماة على الخيل', c: [.93, .74, .42] },
-  s: { n: 'أهل الثلج', d: 'فؤوس ثقيلة وتروس كبيرة. مشاتهم أقوى مشاة', c: [.72, .86, .98] },
-  j: { n: 'أهل الجبل', d: 'حراب طويلة بتوقف الخيل، ونشّاب بيخرق الدروع', c: [.74, .74, .78] },
-  m: { n: 'أهل المروج', d: 'فرسان مدرّعين ضربتهم أقوى ضربة، وأقواس طويلة', c: [.62, .84, .46] },
-  b: { n: 'أهل البحر', d: 'بيرموا المزاريق قبل الاشتباك، ورماتهم أسرع رماة', c: [.42, .78, .84] },
+  r: { n: 'العرب', k: 'مملكة العرب', best: 'السيوف', d: 'سيوف معقوفة حادّة وسريعة، وخيل أصيلة خفيفة', own: 'ضربتك بالسيف أقوى 12%، وقوافلك بتربح 20% زيادة', c: [.93, .74, .42] },
+  j: { n: 'المغول', k: 'مملكة المغول', best: 'الخيول السريعة', d: 'أسرع خيل، ورماة بيرموا وهم راكضين', own: 'حصانك أسرع 8%، وجيشك على الخريطة أسرع 12%', c: [.50, .74, .95] },
+  b: { n: 'البيزنطيين', k: 'مملكة البيزنطيين', best: 'الدروع', d: 'أقوى دروع وأكبر تروس، ومزاريق قبل الاشتباك', own: 'درعك بيحميك 10% زيادة، وأبواب مدنك أقوى 40%', c: [.80, .58, .92] },
+  s: { n: 'الفايكنغ', k: 'مملكة الفايكنغ', best: 'الفؤوس', d: 'أقوى مشاة، وفؤوس بتكسر التروس', own: 'بتكسر التروس أسرع مرّة ونص، والغزوة بتجيب ضعف البضاعة', c: [.72, .86, .98] },
+  m: { n: 'الإنجليز', k: 'مملكة الإنجليز', best: 'القوس الطويل', d: 'أبعد وأدق رمية، وفرسان مدرّعين', own: 'سهمك أقوى 12%، ومدنك بتدخّل 10% زيادة', c: [.98, .52, .46] },
 };
 const PEOPLE = {
   r: {
-    levy: { name: 'راعي', many: 'رعاة', hp: 42, spd: 4.8, d: 'رخيص وسريع، برمح بدون ترس' },
-    spear: { name: 'حامل القصبة', many: 'حملة القصب', w: ['reed', 'buck'], hp: 59, arm: .14, dmg: 19, reach: 2.7, spd: 4.8, d: 'رمح قصب طويل جداً وترس صغير، قوي ضد الخيل' },
-    guard: { name: 'سيّاف الرمال', many: 'سيّافة الرمال', w: ['sabre', 'buck'], hp: 82, dmg: 25, arm: .28, spd: 4.8, gap: 1.05, skill: .66, d: 'سيف معقوف وضربات سريعة' },
-    archer: { name: 'رامي الكثبان', many: 'رماة الكثبان', spd: 5.1, hp: 40, d: 'قوس خفيف وحركة سريعة' },
-    marks: { name: 'خيّال رامي', many: 'خيّالة رماة', kind: 'cav', hp: 56, dmg: 20, arm: .14, spd: 10.6, shot: 22, rate: 3.0, err: .038, horse: 85, ammo: 13, gap: 1.4, cost: 110, pow: 3.7, d: 'بيرمي عن ظهر الحصان وبيبعد قبل ما توصله' },
-    rider: { name: 'مُغير', many: 'مغيرين', w: ['lance', 'buck'], foot: 'sabre', hp: 62, dmg: 23, arm: .16, spd: 10.9, d: 'أسرع خيّال، برمح طويل' },
-    knight: { name: 'فارس البادية', many: 'فرسان البادية', w: ['lance', 'round'], foot: 'sabre', hp: 90, dmg: 35, arm: .37, spd: 10.0, horse: 125, war: 0, cost: 245, pow: 6.7, d: 'درع حراشف وحصان أصيل سريع' },
+    levy: { name: 'بدوي', many: 'بدو', hp: 42, spd: 4.8, d: 'رخيص وسريع، برمح بدون ترس' },
+    spear: { name: 'حامل القنا', many: 'حملة القنا', w: ['reed', 'buck'], hp: 64, arm: .18, dmg: 20, reach: 2.7, spd: 4.8, d: 'رمح قصب طويل جداً وترس صغير، قوي ضد الخيل' },
+    guard: { name: 'سيّاف', many: 'سيّافة', w: ['sabre', 'round'], hp: 90, dmg: 30, arm: .33, spd: 4.8, gap: .96, skill: .76, cost: 90, d: 'أحسن سيّاف بين الممالك، ضرباته سريعة وحادّة' },
+    archer: { name: 'رامي البادية', many: 'رماة البادية', spd: 5.1, hp: 42, shot: 25, rate: 3.9, d: 'قوس خفيف وحركة سريعة' },
+    marks: { name: 'رامي النخبة', many: 'رماة النخبة', hp: 62, arm: .25, spd: 5.0, shot: 35, rate: 3.2, d: 'قوس مركّب، وسيف حادّ لما يقرّب العدو' },
+    rider: { name: 'مُغير', many: 'مغيرين', w: ['lance', 'buck'], foot: 'sabre', hp: 68, dmg: 26, arm: .20, spd: 10.2, d: 'خيّال خفيف، برمح طويل وسيف' },
+    knight: { name: 'فارس العرب', many: 'فرسان العرب', w: ['lance', 'round'], foot: 'sabre', hp: 98, dmg: 40, arm: .41, spd: 9.6, horse: 130, war: 0, cost: 245, pow: 6.8, skill: .80, d: 'درع حراشف وحصان أصيل، وأخطر واحد بالسيف' },
   },
   s: {
-    levy: { name: 'حطّاب', many: 'حطّابين', w: ['axe'], hp: 48, dmg: 17, reach: 1.7, d: 'فأس بدون ترس، رخيص وضربته قوية', brk: 1.5 },
-    spear: { name: 'رمّاح الجليد', many: 'رمّاحين الجليد', w: ['pike', 'board'], hp: 66, arm: .21, spd: 4.2, d: 'رمح وترس كبير، قوي ضد الخيل' },
-    guard: { name: 'فأس الشمال', many: 'فؤوس الشمال', w: ['axe2'], hp: 88, dmg: 37, arm: .34, reach: 2.05, gap: 1.75, spd: 4.2, brk: 2.4, cavx: 1.35, d: 'فأس بإيدين الاثنتين، بيكسر التروس بس بدون ترس' },
-    archer: { name: 'صيّاد الذئاب', many: 'صيّادين الذئاب', hp: 46, shot: 24, d: 'قوس صيد وفرو سميك' },
-    marks: { name: 'قنّاص الصقيع', many: 'قنّاصة الصقيع', hp: 62, arm: .24, spd: 4.4, d: 'قوس قوي ودرع زرد' },
-    rider: { name: 'خيّال الثلج', many: 'خيّالة الثلج', w: ['lance', 'round'], foot: 'axe', hp: 72, arm: .24, spd: 9.0, horse: 100, up: [], d: 'حصان قوي وخيّال متين، بس أبطأ' },
-    knight: { name: 'حارس الدبّ', many: 'حرّاس الدبّ', kind: 'inf', w: ['axe', 'board'], hp: 118, dmg: 34, arm: .45, blk: .5, spd: 4.1, reach: 1.8, gap: 1.35, horse: 0, war: 0, brk: 1.8, skill: .8, cost: 215, wage: 8, pow: 6.1, d: 'أقوى جندي على رجليه، بفرو دبّ وترس كبير' },
+    levy: { name: 'مزارع بفأس', many: 'مزارعين بفؤوس', w: ['axe'], hp: 48, dmg: 17, reach: 1.7, d: 'فأس بدون ترس، رخيص وضربته قوية', brk: 1.5 },
+    spear: { name: 'رمّاح الشمال', many: 'رمّاحين الشمال', w: ['pike', 'round'], hp: 66, arm: .21, spd: 4.2, d: 'رمح وترس مدوّر، قوي ضد الخيل' },
+    guard: { name: 'صاحب الفأس الكبيرة', many: 'أصحاب الفؤوس الكبيرة', w: ['axe2'], hp: 90, dmg: 38, arm: .34, reach: 2.05, gap: 1.72, spd: 4.2, brk: 2.4, cavx: 1.35, d: 'فأس بإيدين الاثنتين، بيكسر التروس بس بدون ترس' },
+    archer: { name: 'صيّاد', many: 'صيّادين', hp: 46, shot: 24, d: 'قوس صيد وفرو سميك' },
+    marks: { name: 'رامي السفن', many: 'رماة السفن', hp: 62, arm: .24, spd: 4.4, d: 'قوس قوي ودرع زرد' },
+    rider: { name: 'خيّال الشمال', many: 'خيّالة الشمال', w: ['lance', 'round'], foot: 'axe', hp: 72, arm: .24, spd: 8.8, horse: 100, up: [], d: 'خيّال متين، بس حصانه أبطأ' },
+    knight: { name: 'محارب الدبّ', many: 'محاربين الدبّ', kind: 'inf', w: ['axe', 'round'], hp: 118, dmg: 35, arm: .45, blk: .5, spd: 4.1, reach: 1.8, gap: 1.35, horse: 0, war: 0, brk: 2, skill: .8, cost: 215, wage: 8, pow: 6.1, d: 'أقوى جندي على رجليه، بفرو دبّ وفأس بتكسر التروس' },
   },
   j: {
-    levy: { name: 'جبلي', many: 'جبليين', hp: 47, spd: 4.4, d: 'رمح بدون ترس، رخيص' },
-    spear: { name: 'حامل الحربة', many: 'حملة الحراب', w: ['halb'], hp: 66, dmg: 23, arm: .25, blk: .2, spd: 4.1, reach: 2.7, cavx: 2.2, d: 'حربة طويلة، أقوى واحد ضد الخيل' },
-    guard: { name: 'حارس الصخر', many: 'حرّاس الصخر', w: ['mace', 'tower'], hp: 86, dmg: 23, arm: .40, blk: .46, spd: 3.9, gap: 1.55, ap: .5, d: 'دبّوس بيكسر الدروع وترس عالي. بطيء وصعب يوقع' },
-    archer: { name: 'نشّاب', many: 'نشّابين', w: ['xbow', 'bolts'], hp: 45, shot: 30, rate: 6.9, err: .024, spd: 4.4, ap: .3, ammo: 18, cost: 45, pow: 2.1, d: 'نشّاب ضربته قوية وتعبئته بطيئة' },
-    marks: { name: 'نشّاب الحصون', many: 'نشّابين الحصون', w: ['xbow', 'bolts'], hp: 66, arm: .32, shot: 40, rate: 6.5, err: .016, spd: 4.2, ap: .4, ammo: 20, d: 'نشّاب ثقيل بيخرق الدرع' },
-    rider: { name: 'خيّال الجبل', many: 'خيّالة الجبل', w: ['lance', 'kite'], foot: 'mace', hp: 72, arm: .27, spd: 8.8, horse: 110, d: 'رمح وترس طويل، أبطأ ومتين' },
-    knight: { name: 'فارس الحديد', many: 'فرسان الحديد', foot: 'mace', hp: 108, dmg: 35, arm: .55, spd: 8.1, horse: 165, cost: 280, pow: 7.4, d: 'صفائح حديد كاملة، أثقل فارس وأبطأهم' },
+    levy: { name: 'راعي السهوب', many: 'رعاة السهوب', hp: 44, spd: 4.7, d: 'رمح بدون ترس، رخيص' },
+    spear: { name: 'رمّاح السهوب', many: 'رمّاحين السهوب', w: ['pike', 'buck'], hp: 60, dmg: 19, arm: .19, spd: 4.6, d: 'رمح وترس صغير، قوي ضد الخيل' },
+    guard: { name: 'حارس الخان', many: 'حرّاس الخان', w: ['sabre', 'buck'], hp: 80, dmg: 26, arm: .31, spd: 4.6, gap: 1.1, d: 'سيف معقوف ودرع مرصوص من جلد وحديد' },
+    archer: { name: 'رامي السهوب', many: 'رماة السهوب', hp: 42, shot: 23, rate: 3.9, err: .029, spd: 4.8, d: 'قوس مركّب قصير، سريع وقوي' },
+    marks: { name: 'خيّال رامي', many: 'خيّالة رماة', kind: 'cav', hp: 58, dmg: 22, arm: .17, spd: 11.2, shot: 23, rate: 3.0, err: .034, horse: 90, ammo: 16, gap: 1.4, cost: 115, pow: 4.2, d: 'بيرمي وهو راكض وبيبعد قبل ما توصله. أخطر سلاح عند المغول' },
+    rider: { name: 'خيّال السهوب', many: 'خيّالة السهوب', w: ['lance', 'buck'], foot: 'sabre', hp: 64, dmg: 24, arm: .19, spd: 11.4, horse: 95, d: 'أسرع خيّال بين كل الممالك' },
+    knight: { name: 'فارس الخان', many: 'فرسان الخان', w: ['lance', 'buck'], foot: 'sabre', hp: 94, dmg: 36, arm: .40, spd: 10.6, horse: 130, war: 0, cost: 250, pow: 6.9, d: 'درع صفائح مرصوصة وحصان سريع بيتحمّل' },
   },
   m: {
     levy: { name: 'فلّاح', many: 'فلّاحين', d: 'رخيص، بيتدرّب بسرعة' },
-    spear: { name: 'رمّاح المرج', many: 'رمّاحين المرج', w: ['pike', 'kite'], hp: 66, dmg: 20, arm: .22, d: 'رمح وترس طويل، قوي ضد الخيل' },
-    guard: { name: 'سيّاف المرج', many: 'سيّافة المرج', w: ['sword', 'kite'], hp: 90, dmg: 29, arm: .39, d: 'سيف وترس طويل ودرع زرد، متوازن' },
-    archer: { name: 'صيّاد المرج', many: 'صيّادين المرج', err: .026, d: 'قوس دقيق من بعيد' },
-    marks: { name: 'رامي القوس الطويل', many: 'رماة القوس الطويل', w: ['long', 'quiver'], shot: 37, rate: 4.1, err: .015, arm: .16, d: 'قوس طويل، أبعد وأدق رمية' },
-    rider: { name: 'خيّال المرج', many: 'خيّالة المرج', w: ['lance', 'kite'], d: 'رمح وترس على حصان سريع' },
-    knight: { name: 'فارس المرج', many: 'فرسان المرج', dmg: 42, arm: .48, cost: 270, pow: 7.2, d: 'خوذة مقفولة وحصان مدرّع، أقوى ضربة هجوم' },
+    spear: { name: 'رمّاح', many: 'رمّاحين', w: ['pike', 'kite'], hp: 66, dmg: 20, arm: .22, d: 'رمح وترس طويل، قوي ضد الخيل' },
+    guard: { name: 'رجل السلاح', many: 'رجال السلاح', w: ['sword', 'kite'], hp: 90, dmg: 28, arm: .39, d: 'سيف وترس طويل ودرع زرد، متوازن' },
+    archer: { name: 'رامي القرية', many: 'رماة القرية', shot: 25, err: .024, d: 'قوس دقيق من بعيد' },
+    marks: { name: 'رامي القوس الطويل', many: 'رماة القوس الطويل', w: ['long', 'quiver'], shot: 40, rate: 3.9, err: .013, arm: .18, ap: .15, d: 'أبعد وأدق وأقوى رمية بين كل الممالك' },
+    rider: { name: 'خيّال', many: 'خيّالة', w: ['lance', 'kite'], d: 'رمح وترس على حصان قوي' },
+    knight: { name: 'فارس إنجليزي', many: 'فرسان إنجليز', dmg: 42, arm: .48, cost: 270, pow: 7.2, d: 'خوذة مقفولة وحصان مدرّع، أقوى ضربة هجوم' },
   },
   b: {
-    levy: { name: 'بحّار', many: 'بحّارة', jav: 1, jd: 17, d: 'بيرمي مزراق وبعدها بيقاتل برمح' },
-    spear: { name: 'رامي المزاريق', many: 'رماة المزاريق', w: ['pike', 'oval'], hp: 60, arm: .17, jav: 3, jd: 25, d: 'ثلاث مزاريق وبعدها رمح وترس' },
-    guard: { name: 'مقاتل السفن', many: 'مقاتلين السفن', w: ['axe', 'oval'], hp: 90, dmg: 29, arm: .35, spd: 4.4, brk: 1.6, jav: 2, jd: 30, d: 'فأس ودرع حراشف، ومزراقين قبل ما يشتبك' },
-    archer: { name: 'رامي الساحل', many: 'رماة الساحل', shot: 21, rate: 3.2, d: 'قوس قصير ورمي سريع' },
-    marks: { name: 'قوّاس المرفأ', many: 'قوّاسين المرفأ', shot: 28, rate: 2.8, err: .021, d: 'أسرع رامي، سهم ورا سهم' },
-    rider: { name: 'خيّال الساحل', many: 'خيّالة الساحل', w: ['lance', 'oval'], foot: 'axe', spd: 9.9, d: 'رمح وترس بيضوي على حصان سريع' },
-    knight: { name: 'فارس الموج', many: 'فرسان الموج', w: ['lance', 'oval'], foot: 'axe', hp: 95, dmg: 35, arm: .41, spd: 9.3, cost: 245, pow: 6.7, d: 'درع حراشف وعباية، أخف وأسرع من غيره' },
+    levy: { name: 'مجنّد الثغور', many: 'مجنّدين الثغور', jav: 1, jd: 17, d: 'بيرمي مزراق وبعدها بيقاتل برمح' },
+    spear: { name: 'رمّاح الصفّ', many: 'رمّاحين الصفّ', w: ['pike', 'oval'], hp: 64, arm: .27, blk: .38, jav: 2, jd: 24, spd: 4.2, d: 'ترس كبير ودرع أقوى من غيره، وبيرمي مزراقين أول' },
+    guard: { name: 'جندي الصفائح', many: 'جنود الصفائح', w: ['mace', 'oval'], hp: 92, dmg: 25, arm: .47, blk: .46, spd: 4.0, gap: 1.42, ap: .45, d: 'أقوى درع بين المشاة، ودبّوس بيكسر دروع غيره' },
+    archer: { name: 'قوّاس', many: 'قوّاسين', shot: 21, rate: 3.4, arm: .10, d: 'قوس قصير ورمي سريع' },
+    marks: { name: 'نشّاب القيصر', many: 'نشّابين القيصر', w: ['xbow', 'bolts'], hp: 66, arm: .34, shot: 40, rate: 6.5, err: .016, spd: 4.2, ap: .4, ammo: 20, d: 'نشّاب ثقيل بيخرق الدرع، تعبايته بطيئة' },
+    rider: { name: 'خيّال الثغور', many: 'خيّالة الثغور', w: ['lance', 'oval'], foot: 'mace', hp: 72, arm: .30, spd: 9.0, horse: 110, d: 'رمح وترس بيضوي ودرع متين' },
+    knight: { name: 'فارس الحديد', many: 'فرسان الحديد', w: ['lance', 'oval'], foot: 'mace', hp: 108, dmg: 35, arm: .58, spd: 8.0, horse: 175, cost: 285, pow: 7.6, d: 'هو وحصانه مغطّيين حديد. أثقل فارس وأبطأهم' },
   },
 };
 export const kindOf = (c, role) => c && PEOPLE[c] ? c + '_' + role : role;
 for (const c in PEOPLE) for (const r of ROLES) { const T = TROOPS[c + '_' + r] = { ...TROOPS[r], ...PEOPLE[c][r], role: r, cul: c }; T.up = T.up.map(k => c + '_' + k); if (T.horse === 0) delete T.horse; }
+// everybody alive has a hundred to lose. What tells a knight from a peasant is his armour, his arm and his skill, so toughness is told in armour. MIGHT: how hard a blow lands now
+export const MIGHT = 1.9, ARROW = .56;
+for (const k in TROOPS) { const T = TROOPS[k]; T.arm = Math.round(Math.max(0, Math.min(.8, 1 - (1 - T.arm) * 100 / (T.hp * MIGHT))) * 100) / 100; T.hp = 100; if (T.ap) T.ap = Math.round(T.ap * 60) / 100; if (T.shot) { T.shot = Math.round(T.shot * ARROW); T.rate *= 1.12; T.err *= 1.15; } }
+for (const [k, d] of Object.entries({ m_marks: { shot: 3 }, m_archer: { shot: 2 }, m_guard: { arm: .03 }, m_knight: { arm: .02 }, j_marks: { arm: -.10, shot: -1 }, j_rider: { arm: -.05 }, j_knight: { arm: -.03 }, r_guard: { arm: -.02 }, s_guard: { arm: .06 }, s_spear: { arm: .04 }, s_marks: { shot: 2 }, s_archer: { shot: 1 }, b_marks: { shot: 1 } })) for (const q in d) TROOPS[k][q] = Math.round((TROOPS[k][q] + d[q]) * 100) / 100;
+// men are dear: what each kind costs to raise
+for (const k in TROOPS) TROOPS[k].cost = Math.round(TROOPS[k].cost * 1.5 / 5) * 5;
 // plain soldiers become the matching ones of a people: new armies, and worlds saved before the peoples came
 export const ofPeople = (t, c) => { const o = {}; for (const k in t) { const q = ROLES.includes(k) ? kindOf(c, k) : k; o[q] = (o[q] || 0) + t[k]; } return o; };
 export const HOMEC = ['m', 'b', 'j', 'r', 'b', 'r', 'm', 'j', 's', 'r'];
+export const SEATS = { m: 0, b: 1, j: 2, r: 3, s: 8 }, SEATC = Object.fromEntries(Object.entries({ m: 0, b: 1, j: 2, r: 3, s: 8 }).map(([c, i]) => [i, c])); // which home is the seat of each kingdom
 export const TIDS = Object.keys(TROOPS);
 export const TIX = Object.fromEntries(TIDS.map((k, i) => [k, i]));
 export const HERO_IX = 99;
@@ -89,15 +99,15 @@ export const GEAR = {
   bow:   { name: 'القوس', lv: [{ n: 'قوس صيد', v: 34 }, { n: 'قوس مركّب', v: 46, cost: 400 }, { n: 'قوس حرب', v: 60, cost: 1300 }, { n: 'قوس النسر', v: 76, cost: 3300 }] },
   horse: { name: 'الحصان', lv: [{ n: 'حصان ركوب', v: 100, s: 10.5 }, { n: 'حصان صحراء', v: 120, s: 11.8, cost: 600 }, { n: 'حصان حرب', v: 190, s: 11.4, cost: 1800 }, { n: 'أصيل', v: 210, s: 13, cost: 4200 }] },
 };
-export const HERO_HP = 150;
+export const HERO_HP = 100;
 
 export const PLACE = {
-  home:    { name: 'مدينة رئيسية', income: 150, pool: 26, poolRate: 9, cap: 0, foodMax: 160, garr: 40, wall: 1, r: 26 },
-  city:    { name: 'مدينة', income: 230, pool: 24, poolRate: 8, cap: 30, foodMax: 150, garr: 60, wall: 1, r: 26 },
-  castle:  { name: 'قلعة', income: 90, pool: 10, poolRate: 3, cap: 18, foodMax: 100, garr: 45, wall: 1, r: 20 },
-  village: { name: 'قرية', income: 45, pool: 12, poolRate: 4, cap: 4, foodMax: 60, garr: 0, wall: 0, r: 15 },
+  home:    { name: 'مدينة رئيسية', income: 150, pool: 10, poolRate: 3, cap: 0, foodMax: 160, garr: 40, wall: 1, r: 26 },
+  city:    { name: 'مدينة', income: 230, pool: 12, poolRate: 3, cap: 30, foodMax: 150, garr: 60, wall: 1, r: 26 },
+  castle:  { name: 'قلعة', income: 90, pool: 6, poolRate: 1.5, cap: 18, foodMax: 100, garr: 45, wall: 1, r: 20 },
+  village: { name: 'قرية', income: 45, pool: 5, poolRate: 1.2, cap: 4, foodMax: 60, garr: 0, wall: 0, r: 15 },
 };
-export const BASE_CAP = 45;            // soldiers a lord can lead before he owns anything beyond his home
+export const BASE_CAP = 30;            // soldiers a lord can lead before he owns anything beyond his home
 export const TAX = 20, LOY = 60;        // what people are used to paying (percent), and how they feel about a new world
 // how prices go when people are unhappy: up to double
 export const dear = l => 1 + Math.max(0, Math.min(1, (50 - l) / 42));
@@ -105,8 +115,14 @@ export const FOOD_PER_MAN = .16;       // food units one soldier eats in a day
 export const FOOD_PRICE = { village: 2, city: 4, home: 3, castle: 6 };
 export const FOOD_BAG = 60;            // plus one for every two soldiers
 // what besiegers build, one thing at a time. t: seconds of work for thirty men
-export const ENG = { lad: { n: 'السلالم', t: 24 }, ram: { n: 'مدمّر الباب', t: 32 }, cat: { n: 'المنجنيق', t: 30, max: 3 } };
-export const START = { gold: 900, food: 50, troops: { levy: 12, spear: 6, archer: 6, rider: 2 } };
+export const ENG = { lad: { n: 'أبراج الحصار', t: 34 }, ram: { n: 'مدمّر الباب', t: 32 }, cat: { n: 'المنجنيق', t: 30, max: 3, c: 80 }, bal: { n: 'السهم الكبير', t: 24, max: 2, c: 90 } };
+// what those inside can build
+export const DENG = { gate: { n: 'تقوية الباب', t: 20, max: 1, c: 40, d: 'الباب بيتحمّل مرّة ونص' }, bal: { n: 'السهم الكبير', t: 24, max: 2, c: 90, d: 'فوق أبراج الباب، وبيخرق صف كامل' }, cat: { n: 'المنجنيق', t: 30, max: 1, c: 80, d: 'بالساحة، وبيرمي على آلاتهم' } };
+export const START = { gold: 250, food: 30, troops: { levy: 6, archer: 2 }, gar: { levy: 8, spear: 2, archer: 4 } };
+export const HOMEGUARD = 12;           // the last men of a home city do not leave its walls
+// who can be hired where. Seasoned men are never for hire: they are made from soldiers who have fought
+export const hires = (type, mine, ally) => type === 'village' ? ['levy'] : type === 'castle' ? (mine || ally ? ['levy', 'spear', 'archer'] : []) : ['levy', 'spear', 'archer'];
+export const drill = to => TROOPS[to].tier <= 2; // what a town can teach a man who has not fought
 
 // two colours and a shield pattern for each realm
 export const PALETTE = [
@@ -114,6 +130,7 @@ export const PALETTE = [
   [[.08, .42, .48], [.95, .93, .88]], [[.16, .16, .19], [.86, .26, .16]], [[.90, .87, .80], [.60, .10, .14]], [[.56, .30, .12], [.90, .80, .62]], [[.76, .32, .44], [.98, .92, .82]],
   [[.36, .48, .16], [.96, .92, .74]], [[.22, .34, .44], [.92, .66, .24]], [[.58, .52, .10], [.18, .20, .30]], [[.30, .10, .22], [.90, .70, .74]], [[.62, .62, .60], [.16, .30, .26]], [[.20, .24, .12], [.86, .50, .20]],
 ];
+export const KINGC = { r: [[.08, .36, .22], [.95, .84, .40]], j: [[.10, .40, .72], [.94, .92, .84]], b: [[.42, .10, .44], [.94, .78, .36]], s: [[.15, .16, .20], [.86, .24, .14]], m: [[.74, .09, .10], [.95, .92, .84]] };
 export const BANDIT_C = [[.34, .29, .24], [.52, .46, .36]];
 export const FREE_C = [[.50, .47, .42], [.80, .76, .68]];
 
@@ -123,11 +140,20 @@ export const NAMES = {
   castle: ['قلعة الذئب', 'قلعة الصخرة', 'حصن الرعد', 'قلعة الغراب', 'حصن الشوك', 'قلعة الحارس', 'حصن السدّ', 'قلعة الجمر', 'حصن الثلج', 'قلعة العقاب', 'حصن الملح', 'قلعة السراب'],
   village: ['زيتونة', 'العين', 'كرم العنب', 'التينة', 'البيدر', 'الطاحونة', 'السهل', 'المرج', 'الجسر', 'الوادي', 'النخلات', 'الحقل', 'الدالية', 'المعصرة', 'الرمّانة', 'السفح', 'البركة', 'الشجرة', 'المنحل', 'اللوزة', 'الينبوع', 'الصنوبر'],
   lord: ['الأمير رعد', 'الأميرة سَفانة', 'الأمير غسّان', 'الأمير لؤي', 'الأميرة ريما', 'الأمير شاهين', 'الأمير ضرغام', 'الأميرة هند', 'الأمير باسل', 'الأمير نوّار', 'الأمير عقاب', 'الأميرة لُجين', 'الأمير جسّار', 'الأميرة دانة'],
+  king: { r: 'السلطان رعد', j: 'الخان تولون', b: 'القيصر ليونس', s: 'الملك هَلفار', m: 'الملك إدوِن' },
   bandit: ['قطّاع طرق', 'لصوص الوادي', 'عصابة الليل', 'ذئاب الطريق'],
 };
 
+// names of places in a new world, by the people of the land
+export const TOWNS = {
+  r: { home: ['واحة النخيل', 'عين الصقر', 'دار الهلال'], city: ['الجوهرة', 'سوق الأربعاء', 'القنطرة'], castle: ['قلعة الذئب', 'حصن الرعد', 'قلعة السراب', 'حصن الملح', 'قلعة الجمر'], village: ['زيتونة', 'النخلات', 'الينبوع', 'السهل', 'الوادي', 'البيدر', 'الرمّانة', 'المعصرة', 'الدالية', 'البركة'] },
+  j: { home: ['أوردو تنغر', 'قرا بالِق'], city: ['ألتان نور', 'سوق خارا'], castle: ['حصن بورتا', 'حصن تيمغن', 'حصن نوغاي', 'حصن قرا'], village: ['آق دالا', 'بُورغال', 'تولا', 'سارِن', 'خِرلِن', 'أونغي', 'جارغال', 'مورِن'] },
+  b: { home: ['ثيودورا', 'نيكاريا'], city: ['أفروسيا', 'ميناء كاليستا'], castle: ['حصن ليونيا', 'حصن أركادا', 'حصن فاروس', 'حصن دورِيا', 'حصن كاسترا'], village: ['أليسيا', 'ميلِتا', 'كورينا', 'سيرافِيا', 'بيترا', 'ليمنِيا', 'إيلاتِيا', 'زينا'] },
+  s: { home: ['هالغارد'], city: ['سكارفيك'], castle: ['حصن أولفار', 'حصن تورهايم', 'حصن فالكن'], village: ['ستورفيك', 'هامَر', 'نوردال', 'إيسفِلت', 'غرونلي', 'بيورنفيك'] },
+  m: { home: ['وِنفورد', 'ثورنبري'], city: ['إلدربورت', 'ميلبروك'], castle: ['قلعة هوكستون', 'قلعة ريدمور', 'قلعة أشكومب', 'قلعة غريفِل', 'قلعة ولبورن'], village: ['أوكلي', 'برامتون', 'فيرهيل', 'هازلمير', 'ثيستِلفورد', 'رايبورن', 'مارشفيلد', 'ويلوديل'] },
+};
 // things carried from town to town: cheap here, dear there
-export const GOODS = { salt: { n: 'ملح', p: 22 }, honey: { n: 'عسل', p: 34 }, oil: { n: 'زيت', p: 42 }, cloth: { n: 'قماش', p: 58 }, iron: { n: 'حديد', p: 76 }, spice: { n: 'بهارات', p: 120 } };
+export const GOODS = { salt: { n: 'ملح', p: 22 }, honey: { n: 'عسل', p: 34 }, oil: { n: 'زيت', p: 42 }, cloth: { n: 'قماش', p: 58 }, iron: { n: 'حديد', p: 76 }, spice: { n: 'بهارات', p: 120 }, fish: { n: 'سمك', p: 18 }, wood: { n: 'خشب', p: 20 }, wheat: { n: 'قمح', p: 16 }, wool: { n: 'صوف', p: 32 }, fur: { n: 'فرو', p: 70 } };
 export const GIDS = Object.keys(GOODS);
 export const PIT = [{ t: { levy: 1 }, g: 8, n: 'ضد مجنّد' }, { t: { spear: 1 }, g: 16, n: 'ضد رمّاح' }, { t: { guard: 1 }, g: 32, n: 'ضد حارس' }, { t: { guard: 3 }, g: 90, n: 'ضد ثلاثة حرّاس' }, { t: { guard: 3, spear: 3 }, m: { guard: 2, spear: 3 }, g: 70, n: 'فريق ضد فريق' }];
 // how long is left, as people say it

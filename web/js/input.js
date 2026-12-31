@@ -24,7 +24,7 @@ export class Input {
   }
   // a button held under a thumb can also turn the view
   hold(el, act) { el.addEventListener('touchstart', e => { e.preventDefault(); e.stopPropagation(); for (const t of e.changedTouches) this.b[t.identifier] = { a: act, lx: t.clientX, ly: t.clientY }; this.emit(act, 1); }, { passive: false }); el.addEventListener('mousedown', e => { if (this.touch) return; e.stopPropagation(); this.emit(act, 1); const u = () => { this.emit(act, 0); removeEventListener('mouseup', u); }; addEventListener('mouseup', u); }); }
-  key(c, v) { const K = { KeyE: 'use', KeyF: 'use2', Digit1: 'w0', Digit2: 'w1', Digit3: 'w2', Digit4: 'w3', Space: 'jump', KeyZ: 'o0', KeyX: 'o1', KeyC: 'o2', KeyV: 'grp', Escape: 'esc', Tab: 'tab', KeyH: 'help' }[c]; if (K && v) this.emit(K, 1); this.axes(); }
+  key(c, v) { const K = { KeyE: 'use', KeyF: 'use2', Digit1: 'w0', Digit2: 'w1', Space: 'jump', KeyZ: 'o0', KeyX: 'o1', KeyC: 'o2', KeyV: 'grp', Escape: 'esc', Tab: 'tab', KeyH: 'help' }[c]; if (K && v) this.emit(K, 1); const d = v && /^Digit([3-9]|0)$/.exec(c); if (d) this.emit('gi', d[1] === '0' ? 8 : d[1] - 3); this.axes(); }
   axes() { const k = this.k; const r = (k.KeyD || k.ArrowRight ? 1 : 0) - (k.KeyA || k.ArrowLeft ? 1 : 0), f = (k.KeyW || k.ArrowUp ? 1 : 0) - (k.KeyS || k.ArrowDown ? 1 : 0); if (this.stick === null) { this.mx = r; this.mz = f; } }
   emit(n, v) { this.h[n]?.(v); this.any?.(n, v); }
   start(h) { this.h = h; this.on = true; this.dx = this.dy = 0; document.body.classList.add('play'); }

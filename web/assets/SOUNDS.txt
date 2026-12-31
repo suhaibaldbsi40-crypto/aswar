@@ -1,0 +1,9 @@
+Sounds and music in this folder (snd.mp3, road.mp3)
+
+From 0 A.D. (https://play0ad.com), by Wildfire Games, http://www.wildfiregames.com/
+Licence: Creative Commons Attribution-ShareAlike 3.0, http://creativecommons.org/licenses/by-sa/3.0/
+Steel, mail, shields, blows on the body, weapon swings, bows, arrows, hooves, footsteps, voices of the wounded, horses, horn, ram, catapult, falling stone, collapsing gate, stone gate, wind, market and farm; and the tune road.mp3 ("Mirage").
+Changed for this game: cut, filtered, brought to one loudness, mixed to mono and packed in one file. The changed files are under the same licence.
+
+Public domain (CC0 1.0, https://creativecommons.org/publicdomain/zero/1.0/), from the npm package game-sound-effects 0.2.6
+Kenney (https://kenney.nl): planks, falls, cloth, coins, wooden tap. OpenGameArt authors: shouting crowd, wood hit.
