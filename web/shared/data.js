@@ -157,6 +157,9 @@ export const TOWNS = {
   m: { home: ['وِنفورد', 'ثورنبري'], city: ['إلدربورت', 'ميلبروك'], castle: ['قلعة هوكستون', 'قلعة ريدمور', 'قلعة أشكومب', 'قلعة غريفِل', 'قلعة ولبورن'], village: ['أوكلي', 'برامتون', 'فيرهيل', 'هازلمير', 'ثيستِلفورد', 'رايبورن', 'مارشفيلد', 'ويلوديل'] },
 };
 // things carried from town to town: cheap here, dear there
+// what a man who earned it costs to promote, and whether he has to be given a horse
+export const readyCost = (k, to) => { const c = Math.round((TROOPS[to].cost - TROOPS[k].cost) * .8 + 6) * .45; return Math.ceil(needsHorse(k, to) ? c * .5 : c); };
+export const needsHorse = (k, to) => TROOPS[to].kind === 'cav' && TROOPS[k].kind !== 'cav';
 export const GOODS = { salt: { n: 'ملح', p: 22 }, honey: { n: 'عسل', p: 34 }, oil: { n: 'زيت', p: 42 }, cloth: { n: 'قماش', p: 58 }, iron: { n: 'حديد', p: 76 }, spice: { n: 'بهارات', p: 120 }, fish: { n: 'سمك', p: 18 }, wood: { n: 'خشب', p: 20 }, wheat: { n: 'قمح', p: 16 }, wool: { n: 'صوف', p: 32 }, fur: { n: 'فرو', p: 70 } };
 export const GIDS = Object.keys(GOODS);
 export const PIT = [{ t: { levy: 1 }, g: 8, n: 'ضد مجنّد' }, { t: { spear: 1 }, g: 16, n: 'ضد رمّاح' }, { t: { guard: 1 }, g: 32, n: 'ضد حارس' }, { t: { guard: 3 }, g: 90, n: 'ضد ثلاثة حرّاس' }, { t: { guard: 3, spear: 3 }, m: { guard: 2, spear: 3 }, g: 70, n: 'فريق ضد فريق' }];

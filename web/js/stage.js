@@ -43,7 +43,7 @@ export class Stage {
   }
   // how the ground lies under him, so that both feet (or four hooves) stand on it; kept in the fractions of the frame numbers
   lay(a, dt, lod, u) {
-    let gx = 0, gz = 0; if (lod < 2 && !a.cl && !a.onSt && this.F && this.L.hill !== false) { const G = (x, z) => this.L.ground(x, z), g = G(a.x, a.z); if (Math.abs(a.y - g) < (a.mnt ? .35 : .16)) { const r = a.mnt ? .7 : .4; gx = (G(a.x + r, a.z) - G(a.x - r, a.z)) / (2 * r); gz = (G(a.x, a.z + r) - G(a.x, a.z - r)) / (2 * r); const m = Math.hypot(gx, gz); if (m > .62) { gx *= .62 / m; gz *= .62 / m; } } }
+    let gx = 0, gz = 0; if (lod < 2 && !a.cl && !a.onSt && this.F && this.L && this.L.hill !== false) { const G = (x, z) => this.L.ground(x, z), g = G(a.x, a.z); if (Math.abs(a.y - g) < (a.mnt ? .35 : .16)) { const r = a.mnt ? .7 : .4; gx = (G(a.x + r, a.z) - G(a.x - r, a.z)) / (2 * r); gz = (G(a.x, a.z + r) - G(a.x, a.z - r)) / (2 * r); const m = Math.hypot(gx, gz); if (m > .62) { gx *= .62 / m; gz *= .62 / m; } } }
     const k = a.g0 ? 1 - Math.exp(-dt * 12) : 1; a.g0 = 1; a.gx = lerp(a.gx || 0, gx, k); a.gz = lerp(a.gz || 0, gz, k); const e = s => Math.abs(s) < .012 ? 0 : s > 0 ? s / 2 : 1 + s / 2; u.gx = e(a.gx); u.gz = e(a.gz); if (a.ho) { a.ho.gx = u.gx; a.ho.gz = u.gz; }
   }
   // pick the pose: legs by how the ground goes by, trunk and arms by what the hands do

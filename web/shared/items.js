@@ -95,9 +95,11 @@ const memo = {};
 export function kitOf(k) { if (memo[k]) return memo[k]; const T = TROOPS[k]; if (!T) return []; const c = T.cul, t = T.tier, o = []; o.push(...(c ? HEAD[c][T.role] : HATS[T.role])); o.push(c ? `B${c}_${k === 'b_marks' ? 'c' : BODY[T.role]}` : 'B' + (t < 2 || T.role === 'archer' ? 'levy' : t > 2 ? 'guard' : 'spear')); for (const w of T.w) if (HOLD[w]) o.push(at(HOLD[w], t)); if (T.foot) o.push(at(HOLD[T.foot], t)); { const s = sideOf(T); if (s) o.push(at(HOLD[s], t)); } o.push('bt' + t); if (t > 1) o.push('gl' + t); return memo[k] = o; }
 // the dead leave things behind: the lower the man the likelier and the poorer the find
 const DROP = [0, 1, .72, .52, .40];
-export function lootOf(dead, R = Math.random) { const o = {}; for (const k in dead) { const T = TROOPS[k]; if (!T) continue; const L = kitOf(k); for (let i = 0; i < dead[k]; i++) { if (R() < DROP[T.tier]) { const id = L[R() * L.length | 0], r = R(), q = r < .42 ? 0 : r < .86 ? 1 : 2; put(o, `${id}.${q}`, 1); } if (T.horse && R() < .07) put(o, `${T.tier > 3 ? 'hs3' : T.cul === 'j' ? 'hs2' : 'hs1'}.${R() < .5 ? 0 : 1}`, 1); if (T.war && R() < .05) put(o, 'br2.1', 1); } } return o; }
+export function lootOf(dead, R = Math.random) { const o = {}; for (const k in dead) { const T = TROOPS[k]; if (!T) continue; const L = kitOf(k); for (let i = 0; i < dead[k]; i++) { if (R() < DROP[T.tier]) { const id = L[R() * L.length | 0], r = R(), q = r < .42 ? 0 : r < .86 ? 1 : 2; put(o, `${id}.${q}`, 1); } if (T.horse && R() < .15) put(o, `${T.tier > 3 ? 'hs3' : T.cul === 'j' ? 'hs2' : 'hs1'}.${R() < .5 ? 0 : 1}`, 1); if (T.war && R() < .05) put(o, 'br2.1', 1); } } return o; }
 export const put = (b, k, n = 1) => { b[k] = (b[k] || 0) + n; if (b[k] <= 0) delete b[k]; return b; };
 export const worthOf = b => { let n = 0; for (const k in b) { const it = itemOf(k); if (it) n += sellP(it) * b[k]; } return n; };
+// the horses in a bag, the plainest first
+export const horsesIn = b => Object.keys(b || {}).filter(k => itemOf(k)?.s === 'horse').sort((x, y) => sellP(itemOf(x)) - sellP(itemOf(y))).flatMap(k => Array(b[k]).fill(k));
 export const BAG = 40; // pieces a prince carries, plus one for every two soldiers
 // what a hired hand may use: anything. A crossbow takes a trained man, so the prince leaves it to them
 export const fits = (it, hand) => !!hand || !it.x;
