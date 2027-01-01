@@ -129,7 +129,7 @@ export async function arrayTex(url, cols, rows, N, srgb, aniso) {
   const b = await grab(url, 'blob'); const im = await createImageBitmap(b, { premultiplyAlpha: 'none', colorSpaceConversion: 'none' });
   const n = Math.round(im.width / cols), c = document.createElement('canvas'); c.width = c.height = N; const g = c.getContext('2d', { willReadFrequently: true }); const d = new Uint8Array(N * N * 4 * cols * rows);
   for (let i = 0; i < cols * rows; i++) { g.drawImage(im, (i % cols) * n, Math.floor(i / cols) * n, n, n, 0, 0, N, N); d.set(g.getImageData(0, 0, N, N).data, i * N * N * 4); }
-  im.close?.(); const t = new THREE.DataArrayTexture(d, N, N, cols * rows); t.format = THREE.RGBAFormat; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapLinearFilter; t.generateMipmaps = true; t.anisotropy = aniso; t.needsUpdate = true; return t;
+  im.close?.(); c.width = c.height = 0; const t = new THREE.DataArrayTexture(d, N, N, cols * rows); t.format = THREE.RGBAFormat; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapLinearFilter; t.generateMipmaps = true; t.anisotropy = aniso; t.needsUpdate = true; t.onUpdate = () => { t.image.data = null; t.onUpdate = null; }; return t;
 }
 
 export async function loadUnits(base = 'assets/', q = { tex: 512, aniso: 4 }) {

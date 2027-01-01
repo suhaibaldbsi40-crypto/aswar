@@ -93,7 +93,7 @@ export const Folk = {
   },
   spot(q, a = 55, b = 95) { for (let i = 0; i < 60; i++) { const t = R() * 6.283, d = a + R() * (b - a), x = q.x + Math.sin(t) * d, z = q.z + Math.cos(t) * d; if (x < 30 || z < 30 || x > MAP - 30 || z > MAP - 30 || !this.map.isOpen(x, z) || this.P.some(p => D(p, { x, z }) < 30) || !this.map.path(q.x, q.z, x, z)) continue; return [x, z]; } return null; },
   handIn(pl, p, r, o, say) {
-    const q = this.P[o.at]; if (!q || (p.in !== q.id && !(p.in === null && D(p, q) < 30))) return say(`ارجع على ${q?.name || 'المكان'} أول`); if (o.k === 'food') { if (p.food < o.n + 1) return say(`بدهم ${o.n} أكل، ومعك ${Math.floor(p.food)}`); p.food -= o.n; q.food = Math.min(PLACE[q.type].foodMax, q.food + o.n); this.endQuest(pl, p, o, 1); }
+    const q = this.P[o.at]; if (!q || (p.in !== q.id && !(p.in === null && D(p, q) < 30))) return say(`ارجع على ${q?.name || 'المكان'} أول`); if (o.k === 'food') { if (p.food < o.n + 1) return say(`بدهم ${o.n} أكل، ومعك ${Math.floor(p.food)}`); p.food -= o.n; q.food = Math.min(this.foodTop(q), q.food + o.n); this.endQuest(pl, p, o, 1); }
     else if (o.k === 'goods') { if (!((p.goods?.[o.g] || 0) >= o.n)) return say(`بدهم ${o.n} ${GOODS[o.g].n}، ومعك ${p.goods?.[o.g] || 0}`); p.goods[o.g] -= o.n; if (!p.goods[o.g]) delete p.goods[o.g]; this.endQuest(pl, p, o, 1); }
     else if (o.k === 'lend') { if (o.won < o.need) return say(`لسا لازم تفوز فيهم ${o.need - o.won === 1 ? 'معركة' : 'معركتين'}`); this.endQuest(pl, p, o, this.loanN(p) / o.n); }
   },
