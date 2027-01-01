@@ -82,6 +82,13 @@ export const Folk = {
     if (k === 'letter') { const L = far(160, 420); if (!L.length) return null; const x = one(L); return { ...o, to: x.id, gold: Math.round(12 + D(x, q) * .05), days: 3 }; } if (k === 'lend') { const n = 5 + (R() * 5 | 0); return { ...o, n, m: { [kindOf(this.cul(q.id), one(['levy', 'spear', 'archer']))]: n }, need: R() < .55 ? 1 : 2, gold: 24 + n * 6, days: 5 }; }
     if (k === 'gang') { const n = 7 + (R() * 8 | 0); return { ...o, n, gold: 22 + n * 3, days: 4 }; } if (k === 'food') { const n = 15 + (R() * 4 | 0) * 5; return { ...o, n, gold: Math.round(n * FOOD_PRICE.village * 1.5 + 22), days: 4 }; } const g = one(GIDS), n = 2 + (R() * 3 | 0); return { ...o, g, n, gold: Math.round(n * GOODS[g].p * 1.15 + 12), days: 5 };
   },
+  // ---- blood: what a fight takes from the hero stays gone until he rests. Two minutes in a castle or a town from nothing to whole, half as fast while it is besieged, and very slowly anywhere else
+  hpOf(pl) { return pl?.hp ?? 100; },
+  healRate(p) { const q = p.in !== null ? this.P[p.in] : null; return !q || q.type === 'village' ? 100 / 800 : q.siege ? 100 / 240 : 100 / 120; },
+  healBy(pl, p, s) { if (pl.hp === undefined || p.b || !(s > 0)) return; pl.hp += this.healRate(p) * s; if (pl.hp >= 100) { delete pl.hp; this.tellP(p.id, 'دمك كمل، ورجعت 100', 'ok'); } },
+  rest(dt) { for (const pid of this.conns.keys()) { const pl = this.s.players[pid], p = this.partyOf(pid); if (pl && p) this.healBy(pl, p, dt); } },
+  // how he comes out of it: as he stood at the end, or barely alive if he fell
+  hurtBy(pl, R, rec, won) { if (rec.kind === 'arena') return; const h = rec.auto ? (won ? 100 : 40) : R.heroDown ? 15 : Math.max(15, Math.round((R.heroHp ?? 1) * 100)); const v = rec.auto ? Math.min(this.hpOf(pl), h) : h; if (v >= 100) delete pl.hp; else pl.hp = v; },
   loanN(p) { let n = 0; for (const k in p.loan || {}) n += p.loan[k]; return n; },
   own(p, k) { return Math.max(0, (p.troops[k] || 0) - (p.loan?.[k] || 0)); }, // his own men of a kind, not the borrowed
   fixLoan(p) { if (!p.loan) return; for (const k in p.loan) { if (p.loan[k] > (p.troops[k] || 0)) p.loan[k] = p.troops[k] || 0; if (!p.loan[k]) delete p.loan[k]; } if (!count(p.loan)) delete p.loan; },

@@ -1,5 +1,6 @@
 // Rules and numbers shared by the server and every client.
 export const VERSION = 1;
+export const scoutCost = d => Math.round((8 + d * .12) / 5) * 5 || 10; // a scout asks more the farther he is sent
 export const DAY = 80;                 // seconds of real time in one game day
 export const MAP = 1200;               // campaign map is MAP x MAP
 export const SEA = 0;
@@ -114,7 +115,8 @@ export const BASE_CAP = 30;            // soldiers a lord can lead before he own
 export const TAX = 20, LOY = 60;        // what people are used to paying (percent), and how they feel about a new world
 // how prices go when people are unhappy: up to double
 export const dear = l => 1 + Math.max(0, Math.min(1, (50 - l) / 42));
-export const FOOD_PER_MAN = .16;       // food units one soldier eats in a day
+export const FOOD_PER_MAN = .28;       // food units one soldier eats in a day, before what a crowd wastes
+export const TAXF = .6;                // how much of what a place could give reaches a player's treasury
 export const FOOD_PRICE = { village: 2, city: 4, home: 3, castle: 6 };
 export const FOOD_BAG = 60;            // plus one for every two soldiers
 // what besiegers build, one thing at a time. t: seconds of work for thirty men

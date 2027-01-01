@@ -13,7 +13,7 @@ import { Online, Solo, store, token, hasSolo } from './net.js';
 import { buildMap, seat } from '../shared/map.js';
 import { TROOPS, TIDS } from '../shared/data.js';
 const $ = id => document.getElementById(id), Q = new URLSearchParams(location.search);
-const VER = '0101-9';
+const VER = '0101-10';
 // an iPad says it is a Mac; a Mac has no touch screen. Safari shuts a page that holds too much memory, so these always get the small pictures
 const ios = /iP(hone|ad|od)/.test(navigator.userAgent) || (/Mac/.test(navigator.platform || navigator.userAgent) && navigator.maxTouchPoints > 1), tab = (ios || matchMedia('(pointer: coarse)').matches) && Math.min(screen.width, screen.height) >= 600;
 const touch = matchMedia('(pointer: coarse)').matches || ios; if (ios) document.body.classList.add('ios'); if (touch) document.body.classList.add('touch');
@@ -95,7 +95,7 @@ app.send = m => app.net?.send(m);
 let guard = 0, backT = 0; const hedge = () => { if (!touch || guard) return; guard = 1; try { history.pushState({ aswar: 1 }, ''); } catch {} };
 addEventListener('popstate', () => { if (!guard || app.mode === 'menu') return; const n = Date.now(); guard = 0; if (n - backT < 3500) { app.net?.keep?.(); live.set(null); history.back(); return; } backT = n; hedge(); app.ui?.toast('ارجع مرة ثانية إذا بدك تطلع من اللعبة', '', true); });
 app.quit = () => { live.set(null); app.net?.close(); app.net = null; location.reload(); };
-app.goTo = (x, z) => { if (app.mode !== 'map') return; if (app.ui.scouting) { app.ui.scout(0); app.send({ t: 'scout', x, z }); app.snd.play('hoof', .5); return; } app.ui.sel = null; app.ui.sig = ''; app.send({ t: 'move', x, z }); app.map3.follow = true; app.snd.play('ui', .3); };
+app.goTo = (x, z) => { if (app.mode !== 'map') return; if (app.ui.scouting) return app.ui.scoutAt(x, z); app.ui.sel = null; app.ui.sig = ''; app.send({ t: 'move', x, z }); app.map3.follow = true; app.snd.play('ui', .3); };
 app.pick = o => { if (app.ui.scouting) { const p = o.place !== undefined ? app.places[o.place] : o.party || null; if (p) return app.goTo(p.x, p.z); } app.ui.pick(o); };
 function state(s, x) { if (s === 'pick') { loading(false); if (x.dup) app.ui.toast(`سبقك ${x.dup} على هالشخصية. اختار غيرها.`, 'no', true); app.ui.choose(() => { loading(true, 'عم ندخل العالم'); app.net.cul = opt.cul; app.net.look = opt.look; app.send({ t: 'cul', c: opt.cul, lk: opt.look }); }, x.k, x.l, 1); return; } if (s === 'no') { loading(false); app.ui.win('ما قدرنا ندخلك', h('p', {}, x), h('div', { class: 'acts' }, h('button', { class: 'go', on: () => location.reload() }, 'ارجع للبداية'))); return; } app.ui.conn(s); }
 // his character was somebody else's too, from the time when that could happen: he chooses once
