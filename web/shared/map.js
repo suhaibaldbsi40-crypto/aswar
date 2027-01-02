@@ -37,6 +37,8 @@ export function lie(o) {
   const roads = []; for (const r of M.roads) for (let i = 1; i < r.length; i++) { const a = back(...r[i - 1]), b = back(...r[i]); if (Math.min(Math.hypot(...a), Math.hypot(...b)) < 300) roads.push([...a, ...b]); }
   return { h, to, roads, wet: (WET - h0) * VM, wood: (x, z) => forestAt(...to(x, z)), bio: (x, z) => biomeAt(...to(x, z)), rough: (x, z) => fbm(x / 23, z / 23, 2, o.x | 0) };
 }
+// the ground where two armies would meet, in a word, and what it does to a fight
+export function soil(x, z) { const M = land.m, b = biomeAt(x, z); let lo = 99, hi = -99, wet = 0; for (let j = -12; j <= 12; j += 6) for (let i = -12; i <= 12; i += 6) { const h = M.height(x + i, z + j); lo = Math.min(lo, h); hi = Math.max(hi, h); if (h < WET + .1) wet++; } return wet > 2 ? ['حد المي', 'المي بتبطّئ اللي بيقطعها للنص'] : forestAt(x, z) > .45 ? ['غابة', 'الشجر بيوقف الأسهم'] : b.snow > .5 ? ['ثلج', 'الكل أبطأ بالثلج'] : hi - lo > 6 ? ['تلال', 'اللي فوق بيرمي أبعد، والطلعة بتبطّئ'] : b.dry > .5 ? ['صحرا', 'الرمل بيبطّئ شوي'] : ['سهل', 'أرض مفتوحة، منيحة للخيل']; }
 // a place stands on its own spot, its gate to the south as on the map
 export const seat = p => ({ x: p.x, z: p.z, a: Math.PI, oz: p.type === 'village' ? 14 : p.type === 'castle' ? 27 : 44 });
 // the best spot for a field close to where the armies met: little water and no great slope between them
@@ -126,5 +128,7 @@ export function buildMap(seed = SEED) {
   const smooth = (x, z) => { if (x < 0 || z < 0 || x > MAP || z > MAP) { const d = Math.max(-x, -z, x - MAP, z - MAP); return lerp(smooth(clamp(x, 0, MAP), clamp(z, 0, MAP)), -9, clamp(d / 60)); } const u = x / G, v = z / G, i = Math.min(N - 2, u | 0), j = Math.min(N - 2, v | 0), q = [0, 0, 0, 0]; for (let b = 0; b < 4; b++) { const k = clamp(j + b - 1, 0, N - 1) * N; q[b] = B([H[k + Math.max(0, i - 1)], H[k + i], H[k + i + 1], H[k + Math.min(N - 1, i + 2)]], u - i); } return B(q, v - j); };
   // where a figure stands: on the ground, or on a bridge
   const surf = (x, z) => { for (const b of bridges) { const dx = x - b.x, dz = z - b.z; if (dx * dx + dz * dz < 420) { const s = dx * b.dx + dz * b.dz, a = Math.abs(dz * b.dx - dx * b.dz); if (a < 7.5 && Math.abs(s) < b.half + 3) return Math.max(height(x, z), b.y - Math.max(0, Math.abs(s) - b.half) * .5); } } return height(x, z); };
+  // what kind of ground each castle and town stands on: it decides how hard it is to take
+  for (const p of P) { p.tr = []; if (p.type === 'village') continue; let bd = 999, wd = 0; for (let x = -84; x <= 84; x += 4) for (let z = -84; z <= 84; z += 4) { const d = Math.hypot(x, z); if (d < bd && height(p.x + x, p.z + z) < WET) bd = d; } for (let a = 0; a < 24; a++) for (const r of [34, 44, 56]) wd += forestAt(p.x + Math.cos(a * .2618) * r, p.z + Math.sin(a * .2618) * r) / 72; if (p.type !== 'home' && p.h > 11.1) p.tr.push('hill'); else if (bd < 82) p.tr.push('water'); else if (wd > .24) p.tr.push('wood'); if (p.biome === 'dry') p.tr.push('sand'); if (p.biome === 'snow') p.tr.push('snow'); }
   return land.m = { H, N, G, height, smooth, surf, places: P, roads, path, speedAt, isOpen, cost, nearest, water, bridges };
 }

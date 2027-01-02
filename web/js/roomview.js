@@ -7,7 +7,7 @@ import { TROOPS, TIX, HERO_IX, PALETTE, kindOf, rng, clamp, lerp } from '../shar
 import { bodyOf } from './looks.js';
 const ang = a => { while (a > Math.PI) a -= 6.2831853; while (a < -Math.PI) a += 6.2831853; return a; };
 const CL = [[.72, .30, .22], [.25, .38, .55], [.80, .70, .50], [.36, .46, .30], [.52, .30, .48], [.70, .52, .28], [.86, .84, .78], [.30, .28, .32]], r2 = v => Math.round(v * 100) / 100;
-export const AIR = ['uSun', 'uFogC', 'uFogS', 'uFogD', 'uSnow'], keepAir = () => AIR.map(k => U[k].value?.clone ? U[k].value.clone() : U[k].value), setAir = a => AIR.forEach((k, i) => { U[k].value?.copy ? U[k].value.copy(a[i]) : U[k].value = a[i]; });
+export const AIR = ['uSun', 'uFogC', 'uFogS', 'uFogD', 'uSnow', 'uNight'], keepAir = () => AIR.map(k => U[k].value?.clone ? U[k].value.clone() : U[k].value), setAir = a => AIR.forEach((k, i) => { U[k].value?.copy ? U[k].value.copy(a[i]) : U[k].value = a[i]; });
 export const ROOMS = ['', 'hall', 'inn']; // the number goes with what others see of you
 export class RoomView extends Stage {
   constructor(app, place, room, info, street) {

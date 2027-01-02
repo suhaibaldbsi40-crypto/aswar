@@ -27,7 +27,7 @@ export const CULS = {
   r: { n: 'العرب', k: 'مملكة العرب', best: 'الخيول العربية', d: 'أسرع خيل بين الممالك، وخيّالة بتوظّفهم على طول من مدنك', own: 'حصانك أسرع 8%، وجيشك على الخريطة أسرع 12%، وضربتك بالسيف أقوى 12%، وقوافلك بتربح 20% زيادة', c: [.93, .74, .42] },
   j: { n: 'المغول', k: 'مملكة المغول', best: 'كثرة الجنود', d: 'أكبر جيوش وأرخص جنود، ورماة بيرموا وهم راكبين', own: 'جيشك بيوسع 40% جنود زيادة، وجنودك أرخص وأجرهم أقل 30%', c: [.50, .74, .95] },
   b: { n: 'البيزنطيين', k: 'مملكة البيزنطيين', best: 'الدروع', d: 'أقوى دروع وأكبر تروس، ومزاريق قبل الاشتباك', own: 'درعك بيحميك 10% زيادة، وأبواب مدنك أقوى 40%', c: [.80, .58, .92] },
-  s: { n: 'الفايكنغ', k: 'مملكة الفايكنغ', best: 'التروس والفؤوس', d: 'جدار تروس مدوّرة، وفؤوس بتكسر تروس العدو', own: 'بتكسر التروس أسرع مرّة ونص، والغزوة بتجيب ضعف البضاعة', c: [.72, .86, .98] },
+  s: { n: 'الفايكنغ', k: 'مملكة الفايكنغ', best: 'التروس والفؤوس', d: 'جدار تروس مدوّرة، وفؤوس ثقيلة بتهزّ اللي ورا الترس', own: 'ضرباتك على التروس أقوى مرّة ونص، والغزوة بتجيب ضعف البضاعة', c: [.72, .86, .98] },
   m: { n: 'الإنجليز', k: 'مملكة الإنجليز', best: 'القوس الطويل', d: 'أبعد وأدق رمية، وفرسان مدرّعين', own: 'سهمك أقوى 12%، ومدنك بتدخّل 10% زيادة', c: [.98, .52, .46] },
 };
 const PEOPLE = {
@@ -43,18 +43,18 @@ const PEOPLE = {
   s: {
     levy: { name: 'مزارع بفأس', many: 'مزارعين بفؤوس', w: ['axe', 'buck'], hp: 48, dmg: 17, blk: .16, reach: 1.7, d: 'فأس وترس صغير، رخيص وضربته قوية', brk: 1.5 },
     spear: { name: 'حامل الترس', many: 'حملة التروس', w: ['axe', 'round'], hp: 68, dmg: 21, arm: .23, blk: .42, reach: 1.75, gap: 1.5, spd: 4.2, brk: 1.7, cavx: 1.4, d: 'فأس وترس مدوّر كبير، صفّهم زي الحيط قدّام السهام والخيل' },
-    guard: { name: 'صاحب الفأس الكبيرة', many: 'أصحاب الفؤوس الكبيرة', w: ['axe2'], hp: 90, dmg: 38, arm: .34, reach: 2.05, gap: 1.72, spd: 4.2, brk: 2.4, cavx: 1.35, d: 'فأس بإيدين الاثنتين، بيكسر التروس بس بدون ترس' },
+    guard: { name: 'صاحب الفأس الكبيرة', many: 'أصحاب الفؤوس الكبيرة', w: ['axe2'], hp: 90, dmg: 38, arm: .34, reach: 2.05, gap: 1.72, spd: 4.2, brk: 2.4, cavx: 1.35, d: 'فأس بإيدين الاثنتين، بيهزّ ماسك الترس، بس بدون ترس' },
     archer: { name: 'صيّاد', many: 'صيّادين', hp: 46, shot: 24, d: 'قوس صيد وفرو سميك' },
     marks: { name: 'رامي السفن', many: 'رماة السفن', hp: 62, arm: .24, spd: 4.4, d: 'قوس قوي ودرع زرد' },
     rider: { name: 'خيّال الشمال', many: 'خيّالة الشمال', w: ['lance', 'round'], foot: 'axe', hp: 72, arm: .24, spd: 8.8, horse: 100, up: [], d: 'خيّال متين، بس حصانه أبطأ' },
-    knight: { name: 'محارب الدبّ', many: 'محاربين الدبّ', kind: 'inf', w: ['axe', 'round'], hp: 118, dmg: 35, arm: .45, blk: .5, spd: 4.1, reach: 1.8, gap: 1.35, horse: 0, war: 0, brk: 2, skill: .8, cost: 215, wage: 8, pow: 6.1, d: 'أقوى جندي على رجليه، بترس وفأس بتكسر التروس' },
+    knight: { name: 'محارب الدبّ', many: 'محاربين الدبّ', kind: 'inf', w: ['axe', 'round'], hp: 118, dmg: 35, arm: .45, blk: .5, spd: 4.1, reach: 1.8, gap: 1.35, horse: 0, war: 0, brk: 2, skill: .8, cost: 215, wage: 8, pow: 6.1, d: 'أقوى جندي على رجليه، بترس وفأس بتهزّ التروس' },
   },
   j: {
     levy: { name: 'راعي السهوب', many: 'رعاة السهوب', hp: 44, spd: 4.7, d: 'رمح بدون ترس، رخيص' },
     spear: { name: 'رمّاح السهوب', many: 'رمّاحين السهوب', w: ['pike', 'buck'], hp: 60, dmg: 19, arm: .19, spd: 4.6, d: 'رمح وترس صغير، قوي ضد الخيل' },
     guard: { name: 'حارس الخان', many: 'حرّاس الخان', w: ['sabre', 'buck'], hp: 80, dmg: 26, arm: .31, spd: 4.6, gap: 1.1, d: 'سيف معقوف ودرع مرصوص من جلد وحديد' },
     archer: { name: 'رامي السهوب', many: 'رماة السهوب', hp: 42, shot: 23, rate: 3.9, err: .029, spd: 4.8, d: 'قوس مركّب قصير، سريع وقوي' },
-    marks: { name: 'خيّال رامي', many: 'خيّالة رماة', kind: 'cav', hp: 58, dmg: 22, arm: .17, spd: 10.4, shot: 23, rate: 3.0, err: .034, horse: 90, ammo: 16, gap: 1.4, cost: 115, pow: 4.2, d: 'بيرمي وهو راكض وبيبعد قبل ما توصله. أخطر سلاح عند المغول' },
+    marks: { name: 'خيّال رامي', many: 'خيّالة رماة', kind: 'cav', hp: 58, dmg: 22, arm: .17, spd: 10.4, shot: 23, rate: 3.0, err: .034, horse: 90, gap: 1.4, cost: 115, pow: 4.2, d: 'بيرمي وهو راكض وبيبعد قبل ما توصله. أخطر سلاح عند المغول' },
     rider: { name: 'خيّال السهوب', many: 'خيّالة السهوب', w: ['lance', 'buck'], foot: 'sabre', hp: 64, dmg: 24, arm: .19, spd: 10.4, horse: 95, d: 'خيّال خفيف ورخيص' },
     knight: { name: 'فارس الخان', many: 'فرسان الخان', w: ['lance', 'buck'], foot: 'sabre', hp: 94, dmg: 36, arm: .40, spd: 9.8, horse: 130, war: 0, cost: 250, pow: 6.9, d: 'درع صفائح مرصوصة وحصان بيتحمّل' },
   },
@@ -72,7 +72,7 @@ const PEOPLE = {
     spear: { name: 'رمّاح الصفّ', many: 'رمّاحين الصفّ', w: ['pike', 'oval'], hp: 64, arm: .27, blk: .38, jav: 2, jd: 24, spd: 4.2, d: 'ترس كبير ودرع أقوى من غيره، وبيرمي مزراقين أول' },
     guard: { name: 'جندي الصفائح', many: 'جنود الصفائح', w: ['mace', 'oval'], hp: 92, dmg: 25, arm: .47, blk: .46, spd: 4.0, gap: 1.42, ap: .45, d: 'أقوى درع بين المشاة، ودبّوس بيكسر دروع غيره' },
     archer: { name: 'قوّاس', many: 'قوّاسين', shot: 21, rate: 3.4, arm: .10, d: 'قوس قصير ورمي سريع' },
-    marks: { name: 'نشّاب القيصر', many: 'نشّابين القيصر', w: ['xbow', 'bolts'], hp: 66, arm: .34, shot: 40, rate: 6.5, err: .016, spd: 4.2, ap: .4, ammo: 20, d: 'نشّاب ثقيل بيخرق الدرع، تعبايته بطيئة' },
+    marks: { name: 'نشّاب القيصر', many: 'نشّابين القيصر', w: ['xbow', 'bolts'], hp: 66, arm: .34, shot: 40, rate: 6.5, err: .016, spd: 4.2, ap: .4, d: 'نشّاب ثقيل بيخرق الدرع، تعبايته بطيئة' },
     rider: { name: 'خيّال الثغور', many: 'خيّالة الثغور', w: ['lance', 'oval'], foot: 'mace', hp: 72, arm: .30, spd: 9.0, horse: 110, d: 'رمح وترس بيضوي ودرع متين' },
     knight: { name: 'فارس الحديد', many: 'فرسان الحديد', w: ['lance', 'oval'], foot: 'mace', hp: 108, dmg: 35, arm: .58, spd: 8.0, horse: 175, cost: 285, pow: 7.6, d: 'هو وحصانه مغطّيين حديد. أثقل فارس وأبطأهم' },
   },
@@ -115,6 +115,22 @@ export const BASE_CAP = 30;            // soldiers a lord can lead before he own
 export const TAX = 20, LOY = 60;        // what people are used to paying (percent), and how they feel about a new world
 // how prices go when people are unhappy: up to double
 export const dear = l => 1 + Math.max(0, Math.min(1, (50 - l) / 42));
+// a day and its night: H 0..1 from sunrise to sunrise. d: how far the sun has come, n: 0 by day, 1 in the night
+export const dayOf = H => { H -= Math.floor(H); const s = (a, b) => { const t = clamp((H - a) / (b - a)); return t * t * (3 - 2 * t); }; return { d: H < .68 ? H / .68 : 0, n: H < .9 ? s(.62, .74) : 1 - s(.9, 1) }; };
+// the ground a castle or town stands on. def: how much dearer it is to take; bld: how fast the besiegers build; eat: what they eat there; push: how fast towers and rams roll; shot: metres added to the defenders' bows
+export const LAND = {
+  hill: { n: 'على تلّة', d: 'الطلعة للسور بتبطّئ المهاجمين وأبراجهم، ورماة السور بيوصلوا أبعد', def: 1.2, push: .58, shot: 10 },
+  water: { n: 'حواليها مي', d: 'خندق مي قدام السور بيبطّئ اللي بيقطعه. الطريق وممرات الأبراج بس ناشفة، والأبراج بتمشي أبطأ', def: 1.14, push: .72, shot: 3 },
+  wood: { n: 'بالغابة', d: 'الشجر بيحمي المهاجمين من الأسهم، والخشب القريب بيسرّع بناء آلات الحصار', def: .94, bld: 1.3, shot: -9 },
+  sand: { n: 'بالصحرا', d: 'المحاصِرين بياكلوا أكثر وآلاتهم بتتأخر، والرمل بيبطّئ شوي', def: 1.07, bld: .75, eat: 1.25, drag: .9, push: .9 },
+  snow: { n: 'بالثلج', d: 'الثلج بيبطّئ الكل، والمحاصِرين بياكلوا أكثر', def: 1.05, eat: 1.15, drag: .84, push: .82 },
+};
+export const landK = (tr, k, z = 1) => { for (const t of tr || []) { const v = LAND[t]?.[k]; if (v !== undefined) z = k === 'shot' ? z + v : z * v; } return z; };
+export const NIGHT = { see: .6, light: .76, walk: .92, sneak: .08, shot: .71, err: 1.3 }; // how far armies see each other, how much land they uncover, their pace, the men lost slipping through a siege, and the bows' reach and aim
+export const ROAD = { walk: 1.3, camp: .9, rest: .5 }; // what an army eats: on the march, camped on the map, and resting inside a place
+// the hour by the sun: it rises at five and goes down at seven
+export const clockOf = H => { H -= Math.floor(H); const t = H < .68 ? 5 + H / .68 * 14 : (19 + (H - .68) / .32 * 10) % 24, h = Math.floor(t), m = t % 1 < .5 ? '00' : '30'; return { h: t, s: `${h % 12 || 12}:${m} ${h < 12 ? 'ص' : 'م'}`, n: t < 5 || t >= 19 ? 'ليل' : t < 11 ? 'صبح' : t < 15 ? 'ظهر' : t < 17.5 ? 'عصر' : 'مغرب' }; };
+export const SHUTIN = { store: 3, bag: 1.5 }; // under siege food goes this many times as fast: what the place has laid in, and what an army inside carries
 export const FOOD_PER_MAN = .28;       // food units one soldier eats in a day, before what a crowd wastes
 export const TAXF = .6;                // how much of what a place could give reaches a player's treasury
 export const FOOD_PRICE = { village: 2, city: 4, home: 3, castle: 6 };
